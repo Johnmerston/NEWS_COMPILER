@@ -95,6 +95,16 @@ The PWA keeps the app shell in the Workbox precache. `data/news.json` is **Netwo
 - Public-repo scheduled workflows can be paused by GitHub after a long period of repository inactivity. If the snapshot stops updating, open **Actions → Compile & deploy → Run workflow** (or push a commit).
 - **Reload app** in the About sheet fetches the newest published snapshot and app version.
 
+## iOS Home Screen notes
+
+Three iOS-specific measures keep the installed app full-screen and smooth:
+
+- **No top blur.** The app deliberately omits `apple-mobile-web-app-status-bar-style` (in particular, not `black-translucent`). On iOS 26+, that tag triggers the system's frosted scroll-edge blur over the top of the page. Instead, the top bar is a full-width, opaque, sticky element at `top: 0` with no `backdrop-filter`; WebKit samples its colour for the status-bar strip and hides the blur. **iOS captures this status-bar mode when the icon is added.** If you installed an earlier version, delete its Home Screen icon and add it again after this update to pick up the blur fix.
+- **Full-screen height on cold launch.** iOS standalone apps can start with a viewport one status-bar shorter than the screen, leaving an empty band under the bottom rail. An inline bootstrap flags iPhone/iPad Home Screen mode before paint; CSS sizes the root with `100vh` so WebKit re-measures to the full screen, then the app pins `--app-height` to the settled `innerHeight` (and keeps it in sync on resize). In standalone mode `html`, `body` and `#root` sit in normal flow rather than a fixed root. Safari tabs and desktop keep `100dvh` and the centred phone frame.
+- **Reliable ticker.** The live wire is driven by a `requestAnimationFrame` transform loop rather than a CSS flex marquee, so it keeps moving in iOS Safari/standalone and never gets stuck in a sticky-hover pause. If Reduce Motion is enabled, it stops scrolling and advances one headline at a time instead of freezing.
+
+Removing a Home Screen icon also removes that web app's local storage and cache on iOS; the onboarding primer will show again after you re-add it.
+
 ## Architecture
 
 ```
@@ -118,6 +128,7 @@ src/
   lib/gesture.ts        Pure drag-axis, threshold, direction helpers
   lib/news.ts           Relative time, geocode → edition resolution, formatting
   lib/storage.ts        Validated localStorage persistence (no coordinates)
+  lib/viewport.ts       iOS Home Screen viewport bootstrap/correction
   styles.css            Design tokens, portrait app shell, cards, sheets, responsive rules
 public/
   data/news.json        Latest compiled snapshot (network-first at runtime; committed fallback)
@@ -175,7 +186,7 @@ npm run build && npm run preview -- --port 4173
 npm run smoke
 ```
 
-It checks 77 behaviours: onboarding and deck geometry at 390×844, 430×932, 375×667, 360×640 and 320×568; one-screen overflow; mouse and real touch-pointer swipes; bounce-back; fallback cards; translated provenance (original Tamil headline preserved); wire/channel/About/location sheets; GPS match and unsupported-city fallback; manual Mumbai edition switch; service-worker offline reload; the landscape portrait-only gate; and console errors. For the GitHub Pages base, set `SMOKE_URL=http://127.0.0.1:4173/NEWS_COMPILER/` after building/previewing with `VITE_BASE_PATH=/NEWS_COMPILER/`. The smoke test is a local QA tool, not part of CI.
+It checks 85 behaviours: onboarding and deck geometry at 390×844, 430×932, 375×667, 360×640 and 320×568; one-screen overflow; mouse and real touch-pointer swipes; bounce-back; fallback cards; translated provenance (original Tamil headline preserved); the ticker's JS marquee; the opaque sticky top bar and absence of the iOS top-blur status-bar tag; an emulated iOS Home Screen launch with the viewport-height correction; wire/channel/About/location sheets; GPS match and unsupported-city fallback; manual Mumbai edition switch; service-worker offline reload; the landscape portrait-only gate; and console errors. For the GitHub Pages base, set `SMOKE_URL=http://127.0.0.1:4173/NEWS_COMPILER/` after building/previewing with `VITE_BASE_PATH=/NEWS_COMPILER/`. The smoke test is a local QA tool, not part of CI.
 
 ## Location & privacy
 

@@ -13,6 +13,7 @@ import {
 } from './lib/news';
 import { readPersisted, writePersisted, type PersistedState } from './lib/storage';
 import type { Direction, NavDirection } from './lib/gesture';
+import { installIosStandaloneHeight } from './lib/viewport';
 import { TopBar } from './components/TopBar';
 import { WireTicker } from './components/WireTicker';
 import { Deck, type NavTarget } from './components/Deck';
@@ -157,6 +158,10 @@ export default function App() {
       }
     };
   }, [reloadTick]);
+
+  // iOS Home Screen apps: let the overflowing 100vh root trigger WebKit's
+  // full-screen re-measure, then pin the layout to the settled height.
+  useEffect(() => installIosStandaloneHeight(), []);
 
   // Keep relative times honest while the app stays open.
   useEffect(() => {

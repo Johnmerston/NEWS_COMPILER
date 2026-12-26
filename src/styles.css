@@ -25,9 +25,16 @@
   --radius-card: 26px;
   --radius-sheet: 26px;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --app-height: 100vh;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.82' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.55'/%3E%3C/svg%3E");
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --app-height: 100dvh;
+  }
 }
 
 *,
@@ -69,6 +76,34 @@ body {
   display: flex;
   align-items: center;
   justify-content: center;
+}
+
+/* iOS Home Screen web apps (class added by the inline bootstrap in index.html).
+   A 100vh root deliberately overflows a cold-start viewport that is one status
+   bar too short, which makes WebKit re-measure to the full screen; the app then
+   pins --app-height to the settled innerHeight. Keeping html/body/#root in
+   normal flow avoids the fixed-root clipping bug on current iOS. */
+html.ios-standalone {
+  --app-height: 100vh;
+  height: 100vh;
+  height: var(--app-height);
+  background: #0a0a0c;
+  overflow: hidden;
+}
+
+html.ios-standalone body {
+  position: static;
+  inset: auto;
+  width: 100%;
+  height: 100vh;
+  height: var(--app-height);
+  overflow: hidden;
+  background: #0a0a0c;
+}
+
+html.ios-standalone #root {
+  height: 100vh;
+  height: var(--app-height);
 }
 
 button,
@@ -134,9 +169,9 @@ ul {
   position: relative;
   width: 100vw;
   height: 100vh;
-  height: 100dvh;
+  height: var(--app-height, 100dvh);
   overflow: hidden;
-  background: var(--ink);
+  background: #0a0a0c;
   isolation: isolate;
 }
 
@@ -158,7 +193,6 @@ ul {
   display: flex;
   flex-direction: column;
   height: 100%;
-  padding-top: var(--safe-top);
   background:
     radial-gradient(90% 36% at 80% 0%, rgba(255, 90, 54, 0.055), transparent 70%),
     var(--ink);
@@ -168,14 +202,22 @@ ul {
    Top bar
    -------------------------------------------------------------------------- */
 
+/* Full-width, sticky and opaque: on iOS 26+ WebKit samples this box for the
+   status-bar colour extension, which suppresses the system's frosted top-edge
+   blur. Do not add backdrop-filter or transparency here. */
 .topbar {
+  position: sticky;
+  top: 0;
+  z-index: 35;
   flex: 0 0 auto;
-  height: 50px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 0 12px 0 14px;
+  width: 100%;
+  min-height: calc(50px + var(--safe-top));
+  padding: var(--safe-top) 12px 0 14px;
+  background-color: var(--ink);
 }
 
 .brand {
@@ -318,6 +360,15 @@ ul {
   background: #0e0f12;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.wire:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: -2px;
 }
 
 .wire-label {
@@ -376,21 +427,31 @@ ul {
 
 .ticker-track {
   display: flex;
+  flex: 0 0 auto;
   width: max-content;
-  animation: tickerMove var(--ticker-duration, 40s) linear infinite;
+  min-width: max-content;
   will-change: transform;
+  transform: translate3d(0, 0, 0);
 }
 
-.wire:hover .ticker-track,
-.wire:focus-visible .ticker-track {
-  animation-play-state: paused;
-}
-
-.ticker-set,
-.ticker-dup {
+.ticker-set {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.ticker-static {
+  display: block;
+  max-width: 100%;
+  padding: 0 14px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 11px;
+  letter-spacing: 0.005em;
+  color: var(--muted);
+  animation: tickerStep 0.45s ease both;
 }
 
 .ticker-item {
@@ -2845,12 +2906,14 @@ a.source-row:active .source-cta {
    Keyframes
    -------------------------------------------------------------------------- */
 
-@keyframes tickerMove {
+@keyframes tickerStep {
   from {
-    transform: translate3d(0, 0, 0);
+    opacity: 0;
+    transform: translate3d(0, 4px, 0);
   }
   to {
-    transform: translate3d(-50%, 0, 0);
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -3049,20 +3112,6 @@ a.source-row:active .source-cta {
     animation-iteration-count: 1 !important;
     transition-duration: 0.001ms !important;
     scroll-behavior: auto !important;
-  }
-
-  .ticker-track {
-    width: 100%;
-    animation: none !important;
-  }
-
-  .ticker-dup {
-    display: none !important;
-  }
-
-  .ticker-set {
-    max-width: 100%;
-    overflow: hidden;
   }
 
   .card-image,

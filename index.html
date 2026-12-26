@@ -12,7 +12,10 @@
     <meta name="color-scheme" content="dark" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <!-- Deliberately no apple-mobile-web-app-status-bar-style: on iOS 26+
+         "black-translucent" triggers the system's frosted top-edge blur and a
+         shorter standalone viewport. Without it, the opaque sticky top bar is
+         sampled by WebKit for the status-bar colour and the blur is hidden. -->
     <meta name="apple-mobile-web-app-title" content="News Compiler" />
     <meta name="format-detection" content="telephone=no" />
     <meta name="referrer" content="no-referrer" />
@@ -29,6 +32,25 @@
         background: #0a0a0c;
       }
     </style>
+    <script>
+      // Runs before the app bundle paints. iOS Home Screen apps can report a
+      // viewport that is one status-bar short on cold start; the class lets CSS
+      // and the app's height settle logic use the full-screen correction.
+      (function () {
+        try {
+          var ua = navigator.userAgent || '';
+          var ios =
+            /iPad|iPhone|iPod/.test(ua) ||
+            (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+          var standalone =
+            navigator.standalone === true ||
+            (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches);
+          if (ios && standalone) document.documentElement.classList.add('ios-standalone');
+        } catch (error) {
+          /* Older browsers: the CSS 100dvh fallback still applies. */
+        }
+      })();
+    </script>
     <link rel="icon" type="image/svg+xml" href="%BASE_URL%favicon.svg" />
     <link rel="icon" type="image/png" sizes="32x32" href="%BASE_URL%favicon-32.png" />
     <link rel="apple-touch-icon" href="%BASE_URL%apple-touch-icon.png" sizes="180x180" />

@@ -158,6 +158,31 @@ async function main() {
   check('390x844: rail dots + labels visible', info.rail.bottom <= info.vh + 1, { railBottom: info.rail?.bottom, vh: info.vh });
   check('First card has headline and original source link', Boolean(info.headlineText && info.sourceName), { headline: info.headlineText, source: info.sourceName });
 
+  // iOS 26+ top blur guards: no black-translucent tag, opaque sticky top bar.
+  const header = await page.evaluate(() => {
+    const el = document.querySelector('.topbar');
+    const cs = el ? getComputedStyle(el) : null;
+    const meta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
+    const rect = el?.getBoundingClientRect();
+    const webkitBackdrop = cs ? cs.getPropertyValue('-webkit-backdrop-filter') : 'none';
+    return {
+      meta: meta?.getAttribute('content') ?? null,
+      position: cs?.position ?? null,
+      top: cs?.top ?? null,
+      bg: cs?.backgroundColor ?? null,
+      backdrop: cs && cs.backdropFilter && cs.backdropFilter !== 'none' ? cs.backdropFilter : webkitBackdrop && webkitBackdrop !== 'none' ? webkitBackdrop : 'none',
+      rect: rect ? { top: rect.top, left: rect.left, width: rect.width } : null,
+    };
+  });
+  check('No black-translucent status-bar tag (prevents iOS 26+ top blur)', header.meta === null, { meta: header.meta });
+  check('Top bar is opaque, full-width and sticky at top 0', header.position === 'sticky' && header.bg === 'rgb(10, 10, 12)' && header.backdrop === 'none' && header.top === '0px' && Math.abs((header.rect?.width ?? 0) - 390) < 1, header);
+
+  // Ticker must actually move (JS rAF marquee, not a CSS animation).
+  const tickerA = await page.evaluate(() => getComputedStyle(document.querySelector('.ticker-track')).transform);
+  await page.waitForTimeout(450);
+  const tickerB = await page.evaluate(() => getComputedStyle(document.querySelector('.ticker-track')).transform);
+  check('Live wire ticker is moving', Boolean(tickerA && tickerB && tickerA !== tickerB), { before: tickerA, after: tickerB });
+
   // Anchor attributes and target.
   const anchor = await page.evaluate(() => {
     const a = document.querySelector('.story-card a.source-row');
@@ -509,6 +534,75 @@ async function main() {
     await p.screenshot({ path: path.join(SHOTS, `v-${viewport.name}-card11.png`) });
     check(`${viewport.name}: no console/page errors`, pErrors.length === 0, pErrors.slice(0, 5));
     await ctx.close();
+  }
+
+  // ------------------------------------------- emulated iOS Home Screen app
+  {
+    const iosCtx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 26_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Mobile/15E148',
+      locale: 'en-IN',
+      colorScheme: 'dark',
+    });
+    await iosCtx.addInitScript(() => {
+      Object.defineProperty(navigator, 'standalone', { configurable: true, get: () => true });
+      const original = window.matchMedia.bind(window);
+      window.matchMedia = (query) => {
+        if (/display-mode:\s*standalone/.test(query)) {
+          return {
+            matches: true,
+            media: query,
+            onchange: null,
+            addListener() {},
+            removeListener() {},
+            addEventListener() {},
+            removeEventListener() {},
+            dispatchEvent() {
+              return false;
+            },
+          };
+        }
+        return original(query);
+      };
+    });
+    const ip = await iosCtx.newPage();
+    const iosErrors = [];
+    ip.on('pageerror', (error) => iosErrors.push(error.message));
+    await ip.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+    await ip.waitForSelector('.app-main', { timeout: 15000 });
+    await ip.waitForTimeout(1500);
+    const iso = await ip.evaluate(() => {
+      const app = document.querySelector('.app');
+      const rect = app?.getBoundingClientRect();
+      const rootStyle = getComputedStyle(document.documentElement);
+      const bodyStyle = getComputedStyle(document.body);
+      const rail = document.querySelector('.rail')?.getBoundingClientRect();
+      const topbar = document.querySelector('.topbar')?.getBoundingClientRect();
+      return {
+        cls: document.documentElement.className,
+        appHeightVar: rootStyle.getPropertyValue('--app-height').trim(),
+        appHeight: rect?.height ?? 0,
+        appBottom: rect?.bottom ?? 0,
+        innerHeight: window.innerHeight,
+        screenHeight: window.innerHeight,
+        bodyPosition: bodyStyle.position,
+        rootHeight: document.documentElement.getBoundingClientRect().height,
+        railBottom: rail?.bottom ?? 0,
+        topbarTop: topbar?.top ?? 0,
+        topbarHeight: topbar?.height ?? 0,
+      };
+    });
+    await ip.screenshot({ path: path.join(SHOTS, '14-ios-standalone-emulated.png') });
+    check('iOS standalone: detected and flagged before paint', iso.cls.includes('ios-standalone'), iso.cls);
+    check('iOS standalone: app height settles to the full inner viewport', Math.abs(iso.appHeight - iso.innerHeight) < 1.5 && Math.abs(iso.appBottom - iso.innerHeight) < 1.5 && Math.abs(iso.railBottom - iso.innerHeight) < 2, iso);
+    check('iOS standalone: root is in normal flow with the settled height applied', iso.bodyPosition === 'static' && iso.appHeightVar === `${iso.innerHeight}px` && Math.abs(iso.rootHeight - iso.innerHeight) < 1.5, { var: iso.appHeightVar, bodyPosition: iso.bodyPosition, rootHeight: iso.rootHeight });
+    check('iOS standalone: top bar rests at the top edge', Math.abs(iso.topbarTop) < 1 && iso.topbarHeight >= 50, { top: iso.topbarTop, height: iso.topbarHeight });
+    check('iOS standalone emulation has no page errors', iosErrors.length === 0, iosErrors.slice(0, 4));
+    await iosCtx.close();
   }
 
   // ------------------------------------------------------- landscape gate
