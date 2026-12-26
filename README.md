@@ -1,0 +1,206 @@
+# News Compiler
+
+**The news, compiled. Not forwarded.**
+
+A one-screen, strictly portrait news deck for **Coimbatore, Tamil Nadu, India and the world** — built from newsroom feeds, not WhatsApp or Instagram forwards.
+
+[**Open the live app →**](https://johnmerston.github.io/NEWS_COMPILER/)
+
+On iPhone: open the link in Safari → **Share → Add to Home Screen**. It launches standalone, portrait-only, with a saved snapshot for offline reading.
+
+<p align="center">
+  <img src="docs/screenshot-deck.jpg" width="360" alt="News Compiler deck on an iPhone-sized screen showing a lead story card" />
+  &nbsp;&nbsp;
+  <img src="docs/screenshot-sources.jpg" width="360" alt="Story provenance sheet with the original Tamil headline and coverage timeline" />
+</p>
+
+## What it is
+
+- **One story per screen, one hand, zero page scroll.** The deck fills the viewport, respects iPhone safe areas, and never extends past one screen.
+- **Two axes of swiping.** Left / right moves through stories. Up / down changes section.
+- **Trust is visible on every card.** Publisher name and monogram, byline when the feed exposes one, published/updated time, corroboration count, translation label, and a clear **Read at source ↗** link to the publisher.
+- **No social forwards, no full-article scraping, no AI-written summaries.** Headlines and excerpts are the publisher's own, with tracking parameters stripped. Cards always link to the original.
+- **Tamil is translated and labelled.** Tamil and other-language copy is machine-translated into English; story details preserve the original headline in its native script.
+- **Location-aware without tracking.** Tap **Use my location** once to pick your city edition; or choose any of 17 supported city editions manually. Coordinates are never stored by the app.
+- **No push notifications, no accounts, no analytics, no ads.**
+
+## The deck
+
+| Gesture / control | Action |
+| --- | --- |
+| Swipe **left** | Next story in the current channel |
+| Swipe **right** | Previous story |
+| Swipe **up** | Next channel |
+| Swipe **down** | Previous channel |
+| Tap **Read at source ↗** | Open the publisher's article in a new tab |
+| Tap the **ⓘ** on a card or the cluster/translation chip | Story provenance sheet: source info, original headline, coverage timeline |
+| Tap the **LIVE** wire | Open the Live wire sheet with recent hard-news signals |
+| Tap the **channel label** or a **dot** in the bottom rail | Jump to any section |
+| Tap the **location chip** | Use GPS or pick a city edition |
+| Arrow keys (desktop / external keyboard) | Same four directions as swiping |
+| **Esc** | Close an open sheet |
+
+**Sections, in swipe order:** For You → Local → State → India → World → Politics → Markets → Sport → Cinema → Sci & Tech → Cities.
+
+Each city edition has its own **For You**, **Local** and **State** decks. For You balances city, state, national, world, top-Indian-city and desk stories, with more weight on hard, place-relevant reporting. The **Cities** channel carries reporting from Delhi, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, Jaipur and Lucknow.
+
+**Supported city editions (17):** Coimbatore (default launch edition), Chennai, Madurai, Tiruchirappalli, Salem, Bengaluru, Mumbai, Delhi, Hyderabad, Kolkata, Pune, Ahmedabad, Jaipur, Lucknow, Kochi, Thiruvananthapuram and Visakhapatnam.
+
+If GPS finds a place without a dedicated edition, the app says so and keeps you on the Coimbatore edition instead of pretending it covers your city.
+
+## Trust model
+
+News Compiler is not a neutrality score or a truth detector. It is a narrow, transparent pipeline:
+
+1. **Publisher feeds only.** Every card comes from a newsroom's own RSS/Atom feed. There are no social posts, user submissions or scraped article bodies.
+2. **Attribution on every card.** Publisher, byline (when present), desk, timestamp and a direct source link. The card truncates the publisher's excerpt; the full story lives at the source.
+3. **Conservative corroboration.** Similar headlines across publishers are clustered using token similarity, a 36-hour window, numeric-conflict checks and opposite-direction checks (e.g. "gold rises" is not merged with "gold falls"). Opinion pieces never corroborate news reports.
+4. **"3 sources" means three publishers matched to one event** — not three articles from one desk. When a story is single-source, the provenance sheet says so. Coverage timelines show only the other matched publishers and link out.
+5. **Breaking is strict and time-boxed.** "Breaking" is limited to straight-reporting or live hard-news clusters from the last few hours with at least two independent publishers. Analysis, explainers, reviews and question-led headlines do not qualify. "Developing" is similarly reserved for recent hard-news clusters. The wire is rebuilt every run; nothing is pushed to your phone.
+6. **Translation is disclosed.** Machine-translated items show a **Translated from Tamil** chip, and the provenance sheet shows the original headline. Items whose headline cannot be translated are dropped rather than published untranslated.
+7. **Diversity is enforced in ranking.** Playlists cap how many stories one publisher can hold at the top and back-fill with higher limits later. For You uses per-section quotas.
+8. **Freshness is visible.** The ticker label becomes **STALE** when a snapshot is more than 90 minutes old and **SAVED** when the app is offline. The About sheet shows feed health and stats for the snapshot.
+
+## Sources
+
+The registry lives in [`scripts/sources.ts`](scripts/sources.ts) — **24 publishers, 106 feeds** at the time of writing.
+
+| Class | Publishers |
+| --- | --- |
+| National | The Hindu (incl. Coimbatore, Chennai, Madurai, Tiruchirapalli, Mumbai, Delhi, Hyderabad, Kolkata, Kochi, Thiruvananthapuram and Visakhapatnam bureaus; state desks; sport, cinema, tech, opinion), The Indian Express, The Times of India (incl. 11 city feeds), Hindustan Times, News18, NDTV, The Federal |
+| Regional | The South First, DT Next (Daily Thanthi Group), Deccan Herald, ABP Tamil (Coimbatore, Chennai, Madurai, Salem, Trichy, Tamil Nadu, India, World, Cinema), Samayam Tamil (Coimbatore), News18 Tamil (Coimbatore, Tamil Nadu, Cinema), Vikatan (Kollywood), Oneindia Tamil (Cinema) |
+| Local | Covai Mail (Coimbatore) |
+| Public broadcasters | BBC News, NPR, Al Jazeera |
+| Specialist | Mint, Business Standard, The Economic Times, Sportstar, ESPNcricinfo |
+
+Every publisher's ownership and a short description appear inside the app under **About → Publishers**. The compiler does not claim this list is exhaustive or perfectly balanced; it is a starting editorial registry that is easy to inspect and change.
+
+Coimbatore local coverage combines The Hindu, The Times of India, ABP Tamil, Samayam Tamil, News18 Tamil and Covai Mail, plus city mentions in state and national reporting. Tamil feeds cover Coimbatore, Chennai, Madurai, Salem and Tiruchirappalli locally, Tamil Nadu statewide, plus India, World and Cinema.
+
+## How it updates
+
+The site is static and is rebuilt in GitHub Actions ([`.github/workflows/deploy.yml`](.github/workflows/deploy.yml)):
+
+1. every 15 minutes on a schedule, plus on every push to `main` and on manual dispatch;
+2. typecheck and unit tests run;
+3. `npm run ingest` fetches all feeds, drops stale/low-value items, translates non-English copy, clusters coverage and writes `public/data/news.json`;
+4. the PWA is built and deployed to GitHub Pages.
+
+The PWA keeps the app shell in the Workbox precache. `data/news.json` is **NetworkFirst** at runtime, so opening the app picks up the newest snapshot even if the shell is a version behind; the last good snapshot stays available offline. Publisher images use a bounded CacheFirst image cache.
+
+**Good to know:**
+
+- GitHub's cron scheduler is best-effort; builds can be delayed at busy times. The app labels stale snapshots honestly.
+- If ingestion fails entirely (for example, a network outage), the workflow continues and deploys the last committed snapshot instead of an empty deck.
+- Public-repo scheduled workflows can be paused by GitHub after a long period of repository inactivity. If the snapshot stops updating, open **Actions → Compile & deploy → Run workflow** (or push a commit).
+- **Reload app** in the About sheet fetches the newest published snapshot and app version.
+
+## Architecture
+
+```
+scripts/
+  sources.ts            Editorial registry: publishers, 106 feeds, 17 cities, 11 states
+  ingest.ts             Fetch → filter → translate → classify → cluster → rank → snapshot
+  lib/rss.ts            RSS/Atom/RDF parser, HTML/entity cleanup, image & author filters
+  lib/translate.ts      Batched translation with cache, fallbacks and per-item script detection
+  lib/classify.ts       Conservative keyword topic rules (general desks only)
+  lib/cluster.ts        Headline-token clustering with numeric/opposite-conflict guards
+  lib/playlists.ts      Edition, topic, For You and Live wire playlists with diversity caps
+  generate-icons.ts     PWA / Apple touch icons from SVG
+  smoke.mjs             Playwright-core browser smoke test (Chrome or Edge)
+src/
+  App.tsx               Snapshot loading, location, sheets, keyboard, background refresh
+  channels.ts            Channel metadata and edition playlist resolution
+  components/Deck.tsx   Pointer-gesture deck, underlay, transition ghost, keyboard + arrows
+  components/StoryCard.tsx  Photo / typographic fallback card, chips, source link
+  components/Sheets.tsx Location, channels, wire, story provenance, About & sources
+  components/Onboarding.tsx  One-screen gesture primer
+  lib/gesture.ts        Pure drag-axis, threshold, direction helpers
+  lib/news.ts           Relative time, geocode → edition resolution, formatting
+  lib/storage.ts        Validated localStorage persistence (no coordinates)
+  styles.css            Design tokens, portrait app shell, cards, sheets, responsive rules
+public/
+  data/news.json        Latest compiled snapshot (network-first at runtime; committed fallback)
+  icons/, favicon.svg, apple-touch-icon.png, robots.txt
+```
+
+**Stack:** Vite 8, React 19, TypeScript, Motion (gesture/transition springs), vite-plugin-pwa/Workbox, fast-xml-parser, tsx, Vitest, Sharp. No runtime server or database.
+
+### Ingestion details
+
+- **Fetching:** 106 feeds with concurrency 10, 18 s timeout, one retry for transient errors, a 7 MB response cap and a browser-compatible user agent. Feeds that fail are recorded in `feedHealth` and reported in the About sheet.
+- **Filtering:** each feed declares a max age and item cap. A shared junk-title filter removes daily price/holiday listicles, status-image posts, TV-show promo clips and headline round-ups before translation. Items whose headline is not clearly translatable are dropped. Future timestamps are clamped or skipped.
+- **Translation:** Google's public `translate_a/t` endpoint is called in batches (POST, 12 strings or ~5.5k characters per batch), with a second endpoint as fallback and a SHA-1-keyed translation cache at `.cache/translations.json` (restored/saved via `actions/cache`). This endpoint is unofficial and can rate-limit; failure drops the affected non-English item. Only translation happens — no summary, rewrite or generation. Script detection runs per item, so an English feed carrying a Tamil story (Covai Mail occasionally does) is handled too.
+- **Topics:** dedicated desks (Markets, Sport, Cinema, Sci & Tech) are tagged from their feeds and flagged as non-general so they do not flood State/India/World. General desks use deliberately narrow keyword rules with guards for known newsroom false positives ("MP" in press-release tags, "Boxing Day", "hacked to death", "Intel chief", "CPI(M)", "World Hindu Congress", etc.). Publisher tags are not trusted for topic inference.
+- **Clustering:** titles are lightly stemmed and stop-worded; matches need 3+ shared tokens (or a short-title rule), sufficient Jaccard/containment, no conflicting numbers and no opposite-direction conflict. Opinion never clusters with reporting. A cluster's lead is chosen by source class, image/excerpt/bylines, then recency. `clusterSize` counts distinct publishers; `related` stores up to three other publishers. Ranking uses the lead's timestamp; updates are surfaced as `updatedAt`/Developing rather than making an old lead look new.
+- **Playlists:** source-aware ranking with caps (2 → 4 → unlimited per publisher, plus city caps for Cities). For You uses quotas: local 7, state 5, India 6, World 4, top cities 2, plus one each from Politics, Markets, Sport, Cinema and Sci & Tech, with soft-desk stories penalised, then fills to 34 with overall score. The wire selects recent hard-news signals with one-per-source first pass, then two, then unlimited.
+- **Safety:** the ingest refuses to overwrite the snapshot unless ≥10 feeds responded, ≥30 stories survived and the default Coimbatore edition has a usable deck (≥10 For You, ≥5 Local). Writes are atomic via a temp file.
+
+## Local development
+
+Requires **Node ≥ 22.12**.
+
+```bash
+npm install
+npm run dev          # http://localhost:5173
+npm run ingest       # fetch live feeds → public/data/news.json
+npm run typecheck
+npm test             # Vitest unit tests
+npm run build        # typecheck + production PWA build → dist/
+npm run preview      # serve the production build on :4173
+```
+
+To test the exact GitHub Pages base path locally:
+
+```powershell
+# PowerShell
+$env:VITE_BASE_PATH='/NEWS_COMPILER/'; npm run build; npm run preview
+# then open http://127.0.0.1:4173/NEWS_COMPILER/
+```
+
+```bash
+# bash
+VITE_BASE_PATH=/NEWS_COMPILER/ npm run build && npm run preview
+```
+
+`npm run ingest` needs outbound network access. The first translation run fetches new Tamil strings; later runs reuse `.cache/translations.json`. Do not commit `.cache/`.
+
+### Browser smoke test
+
+`scripts/smoke.mjs` drives the production build with `playwright-core` using an installed Chrome or Edge (set `CHROME_PATH` if needed):
+
+```bash
+npm run build && npm run preview -- --port 4173
+# in another terminal:
+npm run smoke
+```
+
+It checks 77 behaviours: onboarding and deck geometry at 390×844, 430×932, 375×667, 360×640 and 320×568; one-screen overflow; mouse and real touch-pointer swipes; bounce-back; fallback cards; translated provenance (original Tamil headline preserved); wire/channel/About/location sheets; GPS match and unsupported-city fallback; manual Mumbai edition switch; service-worker offline reload; the landscape portrait-only gate; and console errors. For the GitHub Pages base, set `SMOKE_URL=http://127.0.0.1:4173/NEWS_COMPILER/` after building/previewing with `VITE_BASE_PATH=/NEWS_COMPILER/`. The smoke test is a local QA tool, not part of CI.
+
+## Location & privacy
+
+- Location permission is requested only after tapping **Use my location**.
+- Coordinates go from the browser to BigDataCloud's public reverse-geocode endpoint to identify city/state/country. The app stores only `{ editionId, source, matched, detectedCity?, detectedState? }` in `localStorage`; coordinates are not persisted or sent anywhere else.
+- If reverse geocoding fails, distance to the 17 supported cities is used as a fallback only when the geocoder could not name a city.
+- Preferences stored in `localStorage` under `news-compiler:v1`: edition, location source label, last section, last story id per channel, onboarding flag. **Clear site data** in Safari to reset.
+- No analytics, cookies, fingerprinting, ads, third-party scripts or push notifications. Fonts are bundled. Images load directly from publisher CDNs.
+
+## Editorial limits & fair use
+
+- **Not affiliated with any publisher.** All headlines, excerpts, images and trademarks belong to their respective publishers. Images load from publisher CDNs and may fail or block hotlinking; cards then fall back to a designed typographic card.
+- **Headlines and excerpts only.** No article bodies are stored, reproduced or scraped. Up to 240 characters of the publisher's own description are shown; full reporting is one tap away at the source. Some publishers' feeds omit excerpts or images, or are paywalled.
+- **Machine translation is imperfect**, especially for headlines, idioms and proper nouns. The original headline is preserved in the provenance sheet; the source link is the authoritative text.
+- **Clustering can miss or merge.** Thresholds are tuned for precision, but two differently worded reports of the same event will often remain separate, and unusual phrasing can occasionally pair unrelated headlines. The timeline is a reading aid, not a verification badge. No automated system can guarantee that a single feed item is accurate.
+- **GitHub Actions scheduling is not real-time.** Updates are typically every 15–25 minutes when the scheduler is healthy; STALE appears after 90 minutes. No push notifications are sent by design.
+- **Publisher feed availability and terms can change.** If a feed moves, remove or replace it in `scripts/sources.ts`. Before relying on a new source, check that its feed permits this use. To request removal of a source, open an issue in this repository.
+
+## Adding a source
+
+1. Add a `SourceInfo` entry to `SOURCES` in [`scripts/sources.ts`](scripts/sources.ts) (name, homepage, description, ownership, class, badge colour).
+2. Add `FeedDef` entries: RSS/Atom URL, language (`en` or `ta`), geo (`cityGeo`, `stateGeo`, `NATIONAL`, `WORLD`), dedicated `topics`, `general: false` for soft-topic desks, `maxItems`, `maxAgeHours`, optional `kind: 'opinion'`.
+3. Run `npm run ingest` and check the logged feed health, the About sheet stats and the generated snapshot before pushing.
+4. Add new cities/states to `CITIES` / `STATES` and the matching old city feed URLs; the new edition and its Location picker entry are generated automatically.
+
+## License
+
+Code and original written content in this repository are MIT-licensed — see [`LICENSE`](LICENSE). That license does not cover publisher headlines, excerpts, images or trademarks, which remain the property of their respective publishers.
