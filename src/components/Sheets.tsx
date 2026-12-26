@@ -964,6 +964,11 @@ function AboutSheetContent({
             analytics or advertising is included. Local preferences stay in this browser. No push notifications are
             requested or sent.
           </p>
+          <p>
+            On iPhone, the full-screen status-bar handling changed on 27 Dec 2026. If you added the Home Screen icon
+            before then and the top edge looks blurred or the bottom sits short, remove the icon and add it again to let
+            iOS capture the new mode.
+          </p>
           <p className="version-line">Snapshot format v{snapshot.version} · {summary.rawItems} fresh items compiled</p>
         </section>
       </div>
