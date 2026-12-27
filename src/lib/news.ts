@@ -25,6 +25,10 @@ export interface LocationState {
   detectedCountryCode?: string;
   /** False when GPS worked but no dedicated city edition exists for that place. */
   matched: boolean;
+  /** True when the chosen edition is the nearest supported city, not an exact place match. */
+  nearestFallback?: boolean;
+  /** Approximate distance to the nearest supported edition, in km. */
+  distanceKm?: number;
 }
 
 export function normalisePlace(value: string): string {
@@ -122,8 +126,7 @@ export function resolveLocationFromGeocode(
   }
 
   // If the geocoder could not name a city at all, coordinates can still put
-  // us within range of a supported edition. A named-but-unsupported city
-  // (e.g. Tiruppur) is never silently relabelled as a nearby city.
+  // us within range of a supported edition.
   if (!detectedCity && coords) {
     const near = nearestCity(cities, coords.latitude, coords.longitude, 50);
     if (near) {
@@ -134,6 +137,25 @@ export function resolveLocationFromGeocode(
         detectedState: near.stateName,
         detectedCountryCode,
         matched: true,
+      };
+    }
+  }
+
+  // A named place without its own edition can still use the nearest supported
+  // city if it is genuinely nearby (within ~120 km), but stays marked unmatched
+  // and is labelled as a nearest-edition fallback in the location sheet.
+  if (coords) {
+    const near = nearestCity(cities, coords.latitude, coords.longitude, 120);
+    if (near) {
+      return {
+        editionId: near.id,
+        source: 'gps',
+        detectedCity,
+        detectedState,
+        detectedCountryCode,
+        matched: false,
+        nearestFallback: true,
+        distanceKm: Math.max(1, Math.round(haversineKm(coords.latitude, coords.longitude, near.lat, near.lon))),
       };
     }
   }
@@ -152,6 +174,12 @@ export function locationMessage(location: LocationState, cities: CityInfo[]): st
   if (location.matched || location.source !== 'gps') return null;
   const edition = cities.find((c) => c.id === location.editionId);
   const detected = [location.detectedCity, location.detectedState].filter(Boolean).join(', ');
+  if (location.nearestFallback && edition) {
+    const away = location.distanceKm ? ` (~${location.distanceKm} km away)` : '';
+    return detected
+      ? `No dedicated city edition for ${detected} yet. Showing the nearest supported edition: ${edition.name}${away}.`
+      : `Showing the nearest supported edition: ${edition.name}${away}.`;
+  }
   if (detected) {
     return `No dedicated city edition for ${detected} yet. You’re seeing ${edition?.name ?? 'the default edition'}${edition ? `, ${edition.stateName}` : ''}.`;
   }

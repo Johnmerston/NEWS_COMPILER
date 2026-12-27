@@ -21,7 +21,7 @@ On iPhone: open the link in Safari → **Share → Add to Home Screen**. It laun
 - **Trust is visible on every card.** Publisher name and logo, byline when the feed exposes one, published/updated time, corroboration count, translation label, and a clear **Read at source ↗** link to the publisher. The interface uses a high-alert newsroom palette — ink black, breaking red, hazard amber and newsprint paper.
 - **No social forwards, no full-article scraping, no AI-written summaries.** Headlines and excerpts are the publisher's own, with tracking parameters stripped. Cards always link to the original.
 - **Tamil is translated and labelled.** Tamil and other-language copy is machine-translated into English; story details preserve the original headline in its native script.
-- **Location-aware without tracking.** Tap **Use my location** once to pick your city edition; or choose any of 17 supported city editions manually. Coordinates are never stored by the app.
+- **Location-aware without tracking.** Tap **Use my location** once to pick your city edition; or choose any of 50 supported city editions manually across 22 states and union territories. Coordinates are never stored by the app.
 - **No push notifications, no accounts, no analytics, no ads.**
 
 ## The deck
@@ -42,11 +42,33 @@ On iPhone: open the link in Safari → **Share → Add to Home Screen**. It laun
 
 **Sections, in swipe order:** For You → Local → State → India → World → Politics → Markets → Sport → Cinema → Sci & Tech → Cities.
 
-Each city edition has its own **For You**, **Local** and **State** decks. For You balances city, state, national, world, top-Indian-city and desk stories, with more weight on hard, place-relevant reporting. The **Cities** channel carries reporting from Delhi, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, Jaipur and Lucknow.
+Each city edition has its own **For You**, **Local** and **State** decks. For You balances city, state, national, world, top-Indian-city and desk stories, with more weight on hard, place-relevant reporting. The **Cities** channel carries reporting from Delhi, Mumbai, Bengaluru, Hyderabad, Chennai, Kolkata, Pune, Ahmedabad, Jaipur, Lucknow, Surat, Nagpur, Kanpur and Patna.
 
-**Supported city editions (17):** Coimbatore (default launch edition), Chennai, Madurai, Tiruchirappalli, Salem, Bengaluru, Mumbai, Delhi, Hyderabad, Kolkata, Pune, Ahmedabad, Jaipur, Lucknow, Kochi, Thiruvananthapuram and Visakhapatnam.
+**Supported city editions (50):**
+- **Tamil Nadu:** Coimbatore (default launch edition), Chennai, Madurai, Tiruchirappalli, Salem, Tiruppur, Erode, Vellore, Tirunelveli, Thanjavur, Ooty, Kanchipuram, Chengalpattu
+- **Karnataka:** Bengaluru, Mysuru, Mangaluru, Hubballi
+- **Kerala:** Kochi, Thiruvananthapuram, Kozhikode
+- **Andhra Pradesh:** Visakhapatnam, Vijayawada
+- **Telangana:** Hyderabad
+- **Maharashtra:** Mumbai, Pune, Nagpur, Thane
+- **Delhi:** Delhi
+- **West Bengal:** Kolkata
+- **Gujarat:** Ahmedabad, Surat, Vadodara, Rajkot
+- **Rajasthan:** Jaipur
+- **Uttar Pradesh:** Lucknow, Noida, Kanpur, Varanasi, Prayagraj
+- **Uttarakhand:** Dehradun
+- **Haryana:** Gurugram
+- **Madhya Pradesh:** Bhopal
+- **Bihar:** Patna
+- **Jharkhand:** Ranchi
+- **Odisha:** Bhubaneswar
+- **Assam:** Guwahati
+- **Goa:** Panaji
+- **Chandigarh:** Chandigarh
+- **Punjab:** Ludhiana
+- **Puducherry:** Puducherry
 
-If GPS finds a place without a dedicated edition, the app says so and keeps you on the Coimbatore edition instead of pretending it covers your city.
+If GPS finds a place without a dedicated edition, the app looks for the nearest supported edition within ~120 km and labels it explicitly as a nearest-edition fallback in the Location sheet (e.g. “No dedicated city edition for Pollachi yet. Showing the nearest supported edition: Coimbatore (~40 km away).”) If no supported edition is nearby, it stays on Coimbatore and says so instead of pretending it covers your city.
 
 ## Trust model
 
@@ -63,12 +85,12 @@ News Compiler is not a neutrality score or a truth detector. It is a narrow, tra
 
 ## Sources
 
-The registry lives in [`scripts/sources.ts`](scripts/sources.ts) — **24 publishers, 106 feeds** at the time of writing.
+The registry lives in [`scripts/sources.ts`](scripts/sources.ts) — **24 publishers, 145 feeds** at the time of writing.
 
 | Class | Publishers |
 | --- | --- |
-| National | The Hindu (incl. Coimbatore, Chennai, Madurai, Tiruchirapalli, Mumbai, Delhi, Hyderabad, Kolkata, Kochi, Thiruvananthapuram and Visakhapatnam bureaus; state desks; sport, cinema, tech, opinion), The Indian Express, The Times of India (incl. 11 city feeds), Hindustan Times, News18, NDTV, The Federal |
-| Regional | The South First, DT Next (Daily Thanthi Group), Deccan Herald, ABP Tamil (Coimbatore, Chennai, Madurai, Salem, Trichy, Tamil Nadu, India, World, Cinema), Samayam Tamil (Coimbatore), News18 Tamil (Coimbatore, Tamil Nadu, Cinema), Vikatan (Kollywood), Oneindia Tamil (Cinema) |
+| National | The Hindu (incl. Coimbatore, Chennai, Madurai, Tiruchirapalli, Mangaluru, Kozhikode, Vijayawada, Puducherry, Mumbai, Delhi, Hyderabad, Kolkata, Kochi, Thiruvananthapuram and Visakhapatnam bureaus; state desks; sport, cinema, tech, opinion), The Indian Express (incl. Chennai, Bengaluru and Chandigarh city desks), The Times of India (incl. 31 city feeds), Hindustan Times (incl. Chandigarh, Gurugram, Noida, Patna, Ranchi, Bhopal and Dehradun city feeds), News18, NDTV, The Federal |
+| Regional | The South First, DT Next (Daily Thanthi Group), Deccan Herald, ABP Tamil (Coimbatore, Chennai, Madurai, Salem, Trichy, Vellore, Tirunelveli, Thanjavur, Kanchipuram, Chengalpattu, Tamil Nadu, India, World, Cinema), Samayam Tamil (Coimbatore), News18 Tamil (Coimbatore, Nilgiris, Tamil Nadu, Cinema), Vikatan (Kollywood), Oneindia Tamil (Cinema) |
 | Local | Covai Mail (Coimbatore) |
 | Public broadcasters | BBC News, NPR, Al Jazeera |
 | Specialist | Mint, Business Standard, The Economic Times, Sportstar, ESPNcricinfo |
@@ -77,7 +99,7 @@ Every publisher's ownership and a short description appear inside the app under 
 
 Publisher logos are the publishers' own favicons/logos, fetched from their sites or public favicon endpoints into `public/logos/` (see `scripts/fetch-source-logos.ts`). They remain the trademarks of their respective publishers and are shown only to identify where a story came from. If a logo fails to load, the card falls back to an initials tile.
 
-Coimbatore local coverage combines The Hindu, The Times of India, ABP Tamil, Samayam Tamil, News18 Tamil and Covai Mail, plus city mentions in state and national reporting. Tamil feeds cover Coimbatore, Chennai, Madurai, Salem and Tiruchirappalli locally, Tamil Nadu statewide, plus India, World and Cinema.
+Coimbatore local coverage combines The Hindu, The Times of India, ABP Tamil, Samayam Tamil, News18 Tamil and Covai Mail, plus city mentions in state and national reporting. Tamil feeds cover Coimbatore, Chennai, Madurai, Salem, Tiruchirappalli, Vellore, Tirunelveli, Thanjavur, Kanchipuram, Chengalpattu and Nilgiris (Ooty) locally, Tamil Nadu statewide, plus India, World and Cinema. Other new city desks use verified live feeds from The Hindu, Times of India, Hindustan Times, Indian Express and ABP Tamil; feeds that had stopped updating (several Indian Express and News18 Tamil district feeds) were left out rather than deployed as stale local news. Cities with sparse or mention-only local coverage still get state, national, world and topic stories in For You, plus mention-based Local coverage when their city is named in reporting.
 
 ## How it updates
 
@@ -118,7 +140,7 @@ Removing a Home Screen icon also removes that web app's local storage and cache 
 
 ```
 scripts/
-  sources.ts            Editorial registry: publishers, 106 feeds, 17 cities, 11 states
+  sources.ts            Editorial registry: publishers, 145 feeds, 50 cities, 36 states/UTs
   ingest.ts             Fetch → filter → translate → classify → cluster → rank → snapshot
   lib/rss.ts            RSS/Atom/RDF parser, HTML/entity cleanup, image/author filters and CDN resize rules
   lib/translate.ts      Batched translation with cache, fallbacks and per-item script detection
@@ -156,7 +178,7 @@ design/
 
 ### Ingestion details
 
-- **Fetching:** 106 feeds with concurrency 10, 18 s timeout, one retry for transient errors, a 7 MB response cap and a browser-compatible user agent. Feeds that fail are recorded in `feedHealth` and reported in the About sheet.
+- **Fetching:** 145 feeds with concurrency 10, 18 s timeout, one retry for transient errors, a 7 MB response cap and a browser-compatible user agent. Feeds that fail are recorded in `feedHealth` and reported in the About sheet.
 - **Filtering:** each feed declares a max age and item cap. A shared junk-title filter removes daily price/holiday listicles, status-image posts, TV-show promo clips and headline round-ups before translation. Items whose headline is not clearly translatable are dropped. Future timestamps are clamped or skipped.
 - **Translation:** Google's public `translate_a/t` endpoint is called in batches (POST, 12 strings or ~5.5k characters per batch), with a second endpoint as fallback and a SHA-1-keyed translation cache at `.cache/translations.json` (restored/saved via `actions/cache`). This endpoint is unofficial and can rate-limit; failure drops the affected non-English item. Only translation happens — no summary, rewrite or generation. Script detection runs per item, so an English feed carrying a Tamil story (Covai Mail occasionally does) is handled too.
 - **Topics:** dedicated desks (Markets, Sport, Cinema, Sci & Tech) are tagged from their feeds and flagged as non-general so they do not flood State/India/World. General desks use deliberately narrow keyword rules with guards for known newsroom false positives ("MP" in press-release tags, "Boxing Day", "hacked to death", "Intel chief", "CPI(M)", "World Hindu Congress", etc.). Publisher tags are not trusted for topic inference.
@@ -203,13 +225,13 @@ npm run build && npm run preview -- --port 4173
 npm run smoke
 ```
 
-It checks 103 behaviours: onboarding and deck geometry at 390×844, 430×932, 375×667, 360×640 and 320×568; publisher logo loading and the alert-palette tokens; one-screen overflow; 1:1 drag tracking, ~2.2° tilt, reduced commit thresholds, short quick flicks, a slightly diagonal swipe, tap safety, failed-swipe return, and all four swipe directions; short and long ticker loops, press-to-pause/resume, resizing, and a mocked single-headline wire; fallback cards; translated provenance (original Tamil headline preserved); the opaque sticky top bar and absence of the iOS top-blur status-bar tag; an emulated iOS Home Screen launch with the viewport-height correction; wire/channel/About/location sheets; GPS match and unsupported-city fallback; manual Mumbai edition switch; service-worker offline reload; the landscape portrait-only gate; and app console errors. For the GitHub Pages base, set `SMOKE_URL=http://127.0.0.1:4173/NEWS_COMPILER/` after building/previewing with `VITE_BASE_PATH=/NEWS_COMPILER/`. The smoke test is a local QA tool, not part of CI.
+It checks 103 behaviours: onboarding and deck geometry at 390×844, 430×932, 375×667, 360×640 and 320×568; publisher logo loading and the alert-palette tokens; the 50-city location picker; one-screen overflow; 1:1 drag tracking, ~2.2° tilt, reduced commit thresholds, short quick flicks, a slightly diagonal swipe, tap safety, failed-swipe return, and all four swipe directions; short and long ticker loops, press-to-pause/resume, resizing, and a mocked single-headline wire; fallback cards; translated provenance (original Tamil headline preserved); the opaque sticky top bar and absence of the iOS top-blur status-bar tag; an emulated iOS Home Screen launch with the viewport-height correction; wire/channel/About/location sheets; GPS match and unsupported-city fallback; manual Mumbai edition switch; service-worker offline reload; the landscape portrait-only gate; and app console errors. For the GitHub Pages base, set `SMOKE_URL=http://127.0.0.1:4173/NEWS_COMPILER/` after building/previewing with `VITE_BASE_PATH=/NEWS_COMPILER/`. The smoke test is a local QA tool, not part of CI.
 
 ## Location & privacy
 
 - Location permission is requested only after tapping **Use my location**.
 - Coordinates go from the browser to BigDataCloud's public reverse-geocode endpoint to identify city/state/country. The app stores only `{ editionId, source, matched, detectedCity?, detectedState? }` in `localStorage`; coordinates are not persisted or sent anywhere else.
-- If reverse geocoding fails, distance to the 17 supported cities is used as a fallback only when the geocoder could not name a city.
+- If reverse geocoding fails, distance to the 50 supported cities is used as a fallback only when the geocoder could not name a city. When a named place has no dedicated edition but is within ~120 km of a supported city, that nearest edition is shown and explicitly labelled as a nearest-edition fallback in the Location sheet; farther places stay on Coimbatore with the same honest note.
 - Preferences stored in `localStorage` under `news-compiler:v1`: edition, location source label, last section, last story id per channel, onboarding flag. **Clear site data** in Safari to reset.
 - No analytics, cookies, fingerprinting, ads, third-party scripts or push notifications. Fonts are bundled. Images load directly from publisher CDNs.
 

@@ -515,7 +515,7 @@ async function main() {
     groups: document.querySelectorAll('.edition-group').length,
     active: document.querySelector('.edition-chip.is-active')?.textContent?.trim(),
   }));
-  check('Location sheet groups all city editions', locationSheet.title === 'Location' && locationSheet.editions >= 17 && locationSheet.groups >= 10 && locationSheet.active === 'Coimbatore', locationSheet);
+  check('Location sheet groups all city editions', locationSheet.title === 'Location' && locationSheet.editions >= 50 && locationSheet.groups >= 20 && locationSheet.active === 'Coimbatore', locationSheet);
 
   await page.locator('.location-btn').click();
   // Permissions + mock geolocation are pre-granted; reverse geocoding falls back to nearest city.

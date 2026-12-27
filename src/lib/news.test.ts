@@ -43,16 +43,39 @@ describe('location resolution', () => {
     expect(locationMessage(loc, CITIES)).toBeNull();
   });
 
-  it('keeps unsupported cities honest instead of silently relabelling them', () => {
+  it('marks a nearby unsupported city as a nearest-edition fallback, not an exact match', () => {
     const loc = resolveLocationFromGeocode(
       CITIES,
       'coimbatore',
       { city: 'Tiruppur', locality: 'Tiruppur', principalSubdivision: 'Tamil Nadu', countryCode: 'IN' },
       { latitude: 11.1085, longitude: 77.3411 }, // ~40km from Coimbatore
     );
-    expect(loc).toMatchObject({ editionId: 'coimbatore', source: 'gps', matched: false, detectedCity: 'Tiruppur' });
-    expect(locationMessage(loc, CITIES)).toContain('Tiruppur');
-    expect(locationMessage(loc, CITIES)).toContain('Coimbatore');
+    expect(loc).toMatchObject({
+      editionId: 'coimbatore',
+      source: 'gps',
+      matched: false,
+      detectedCity: 'Tiruppur',
+      nearestFallback: true,
+    });
+    expect(loc.distanceKm).toBeGreaterThan(30);
+    expect(loc.distanceKm).toBeLessThan(50);
+    const note = locationMessage(loc, CITIES);
+    expect(note).toContain('Tiruppur');
+    expect(note).toContain('nearest supported edition');
+    expect(note).toContain('Coimbatore');
+    expect(note).toContain('km away');
+  });
+
+  it('keeps a far unsupported city on the default edition with an honest note', () => {
+    const loc = resolveLocationFromGeocode(
+      CITIES,
+      'coimbatore',
+      { city: 'Srinagar', principalSubdivision: 'Jammu and Kashmir', countryCode: 'IN' },
+      { latitude: 34.0837, longitude: 74.7973 },
+    );
+    expect(loc).toMatchObject({ editionId: 'coimbatore', source: 'gps', matched: false, detectedCity: 'Srinagar' });
+    expect(loc.nearestFallback).toBeUndefined();
+    expect(locationMessage(loc, CITIES)).toContain('No dedicated city edition for Srinagar');
   });
 
   it('matches an edge-of-city locality listed in administrative info', () => {

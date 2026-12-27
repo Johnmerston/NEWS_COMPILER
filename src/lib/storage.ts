@@ -25,6 +25,8 @@ function isLocationState(value: unknown): value is LocationState {
   if (typeof v.editionId !== 'string' || !v.editionId) return false;
   if (v.source !== 'default' && v.source !== 'manual' && v.source !== 'gps') return false;
   if (typeof v.matched !== 'boolean') return false;
+  if (v.nearestFallback !== undefined && typeof v.nearestFallback !== 'boolean') return false;
+  if (v.distanceKm !== undefined && (typeof v.distanceKm !== 'number' || !Number.isFinite(v.distanceKm))) return false;
   if (v.detectedCity !== undefined && typeof v.detectedCity !== 'string') return false;
   if (v.detectedState !== undefined && typeof v.detectedState !== 'string') return false;
   if (v.detectedCountryCode !== undefined && typeof v.detectedCountryCode !== 'string') return false;

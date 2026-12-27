@@ -14,6 +14,31 @@ export const STATES: StateInfo[] = [
   { id: 'gujarat', name: 'Gujarat', aliases: ['gujarat'] },
   { id: 'rajasthan', name: 'Rajasthan', aliases: ['rajasthan'] },
   { id: 'uttar-pradesh', name: 'Uttar Pradesh', aliases: ['uttar pradesh'] },
+  { id: 'puducherry', name: 'Puducherry', aliases: ['puducherry', 'pondicherry'] },
+  { id: 'punjab', name: 'Punjab', aliases: ['punjab'] },
+  { id: 'haryana', name: 'Haryana', aliases: ['haryana'] },
+  { id: 'chandigarh', name: 'Chandigarh', aliases: ['chandigarh'] },
+  { id: 'uttarakhand', name: 'Uttarakhand', aliases: ['uttarakhand', 'uttaranchal'] },
+  { id: 'madhya-pradesh', name: 'Madhya Pradesh', aliases: ['madhya pradesh'] },
+  { id: 'bihar', name: 'Bihar', aliases: ['bihar'] },
+  { id: 'jharkhand', name: 'Jharkhand', aliases: ['jharkhand'] },
+  { id: 'odisha', name: 'Odisha', aliases: ['odisha', 'orissa'] },
+  { id: 'assam', name: 'Assam', aliases: ['assam'] },
+  { id: 'goa', name: 'Goa', aliases: ['goa'] },
+  { id: 'arunachal-pradesh', name: 'Arunachal Pradesh', aliases: ['arunachal pradesh', 'arunachal'] },
+  { id: 'chhattisgarh', name: 'Chhattisgarh', aliases: ['chhattisgarh', 'chattisgarh'] },
+  { id: 'himachal-pradesh', name: 'Himachal Pradesh', aliases: ['himachal pradesh', 'himachal'] },
+  { id: 'manipur', name: 'Manipur', aliases: ['manipur'] },
+  { id: 'meghalaya', name: 'Meghalaya', aliases: ['meghalaya'] },
+  { id: 'mizoram', name: 'Mizoram', aliases: ['mizoram'] },
+  { id: 'nagaland', name: 'Nagaland', aliases: ['nagaland'] },
+  { id: 'sikkim', name: 'Sikkim', aliases: ['sikkim'] },
+  { id: 'tripura', name: 'Tripura', aliases: ['tripura'] },
+  { id: 'andaman-and-nicobar-islands', name: 'Andaman and Nicobar Islands', aliases: ['andaman and nicobar islands', 'andaman and nicobar', 'andaman'] },
+  { id: 'dadra-and-nagar-haveli-and-daman-and-diu', name: 'Dadra and Nagar Haveli and Daman and Diu', aliases: ['dadra and nagar haveli and daman and diu', 'dadra and nagar haveli', 'daman and diu'] },
+  { id: 'ladakh', name: 'Ladakh', aliases: ['ladakh'] },
+  { id: 'lakshadweep', name: 'Lakshadweep', aliases: ['lakshadweep'] },
+  { id: 'jammu-and-kashmir', name: 'Jammu and Kashmir', aliases: ['jammu and kashmir', 'jammu kashmir'] },
 ];
 
 const STATE_NAME = new Map(STATES.map((s) => [s.id, s.name]));
@@ -60,6 +85,49 @@ export const CITIES: CityInfo[] = [
   city('kochi', 'Kochi', 'kerala', ['cochin', 'ernakulam'], 9.9312, 76.2673, false),
   city('thiruvananthapuram', 'Thiruvananthapuram', 'kerala', ['trivandrum'], 8.5241, 76.9366, false),
   city('visakhapatnam', 'Visakhapatnam', 'andhra-pradesh', ['vizag', 'visakha', 'vishakhapatnam'], 17.6868, 83.2185, false),
+
+  // Expanded coverage: district/city feeds verified in scripts/sources.ts.
+  city('tiruppur', 'Tiruppur', 'tamil-nadu', ['tirupur', 'tiruppoor'], 11.1085, 77.3411, false),
+  city('erode', 'Erode', 'tamil-nadu', ['erodu', 'erode district'], 11.341, 77.7172, false),
+  city('vellore', 'Vellore', 'tamil-nadu', ['velur', 'vellore district'], 12.9165, 79.1325, false),
+  city('tirunelveli', 'Tirunelveli', 'tamil-nadu', ['nellai', 'tinnevelly', 'tirunelvelly'], 8.7139, 77.7567, false),
+  city('thanjavur', 'Thanjavur', 'tamil-nadu', ['tanjore', 'thanjavoor'], 10.787, 79.1378, false),
+  city('ooty', 'Ooty', 'tamil-nadu', ['udhagamandalam', 'udagamandalam', 'ootacamund', 'nilgiris', 'nilgiri'], 11.4102, 76.695, false),
+  city('kanchipuram', 'Kanchipuram', 'tamil-nadu', ['kancheepuram', 'kanchi', 'conjeevaram'], 12.8342, 79.7036, false),
+  city('chengalpattu', 'Chengalpattu', 'tamil-nadu', ['chengalpet', 'chingelpet', 'chingleput'], 12.6819, 79.9888, false),
+
+  city('mysuru', 'Mysuru', 'karnataka', ['mysore', 'maisuru'], 12.2958, 76.6394, false),
+  city('mangaluru', 'Mangaluru', 'karnataka', ['mangalore', 'mangalor'], 12.9141, 74.856, false),
+  city('hubballi', 'Hubballi', 'karnataka', ['hubli', 'hubballi-dharwad', 'hubli-dharwad'], 15.3647, 75.124, false),
+
+  city('kozhikode', 'Kozhikode', 'kerala', ['calicut', 'kozhikkode'], 11.2588, 75.7804, false),
+  city('vijayawada', 'Vijayawada', 'andhra-pradesh', ['bezawada', 'vijaya vada'], 16.5062, 80.648, false),
+  city('puducherry', 'Puducherry', 'puducherry', ['pondicherry', 'pondy', 'pondicherri'], 11.9416, 79.8083, false),
+
+  city('nagpur', 'Nagpur', 'maharashtra', ['nagpoor'], 21.1458, 79.0882, true),
+  city('thane', 'Thane', 'maharashtra', ['thana', 'thane city'], 19.2183, 72.9781, false),
+
+  city('surat', 'Surat', 'gujarat', ['soorat', 'surat city'], 21.1702, 72.8311, true),
+  city('vadodara', 'Vadodara', 'gujarat', ['baroda', 'vadodra'], 22.3072, 73.1812, false),
+  city('rajkot', 'Rajkot', 'gujarat', ['rajkot city'], 22.3039, 70.8022, false),
+
+  city('bhopal', 'Bhopal', 'madhya-pradesh', ['bhopaal', 'bhopal city'], 23.2599, 77.4126, false),
+
+  city('noida', 'Noida', 'uttar-pradesh', ['greater noida', 'gautam buddha nagar', 'gautam buddh nagar'], 28.5355, 77.391, false),
+  city('kanpur', 'Kanpur', 'uttar-pradesh', ['cawnpore', 'kanpur city'], 26.4499, 80.3319, true),
+  city('varanasi', 'Varanasi', 'uttar-pradesh', ['banaras', 'benares', 'kashi', 'varanasi city'], 25.3176, 82.9739, false),
+  city('prayagraj', 'Prayagraj', 'uttar-pradesh', ['allahabad', 'prayagraj city'], 25.4358, 81.8463, false),
+
+  city('gurugram', 'Gurugram', 'haryana', ['gurgaon', 'gurugram city'], 28.4595, 77.0266, false),
+  city('chandigarh', 'Chandigarh', 'chandigarh', ['chandigarh city', 'sas nagar', 'mohali'], 30.7333, 76.7794, false),
+  city('ludhiana', 'Ludhiana', 'punjab', ['ludhiana city'], 30.901, 75.8573, false),
+  city('dehradun', 'Dehradun', 'uttarakhand', ['dehra dun', 'dera doon', 'dehradun city'], 30.3165, 78.0322, false),
+
+  city('patna', 'Patna', 'bihar', ['patna city'], 25.5941, 85.1376, true),
+  city('ranchi', 'Ranchi', 'jharkhand', ['ranchi city'], 23.3441, 85.3096, false),
+  city('bhubaneswar', 'Bhubaneswar', 'odisha', ['bhubaneshwar', 'bhubaneswar city'], 20.2961, 85.8245, false),
+  city('guwahati', 'Guwahati', 'assam', ['gauhati', 'dispur', 'guwahati city'], 26.1445, 91.7362, false),
+  city('panaji', 'Panaji', 'goa', ['panjim', 'goa', 'north goa', 'south goa'], 15.4909, 73.8278, false),
 ];
 
 export const SOURCES: SourceInfo[] = [
@@ -369,6 +437,55 @@ const LOCAL_FEEDS: FeedDef[] = [
   f({ id: 'hindu-kochi', sourceId: hindu, url: 'https://www.thehindu.com/news/cities/Kochi/feeder/default.rss', label: 'Kochi bureau', geo: cityGeo('kochi'), maxItems: 28, maxAgeHours: 72 }),
   f({ id: 'hindu-thiruvananthapuram', sourceId: hindu, url: 'https://www.thehindu.com/news/cities/Thiruvananthapuram/feeder/default.rss', label: 'Thiruvananthapuram bureau', geo: cityGeo('thiruvananthapuram'), maxItems: 28, maxAgeHours: 72 }),
   f({ id: 'hindu-visakhapatnam', sourceId: hindu, url: 'https://www.thehindu.com/news/cities/Visakhapatnam/feeder/default.rss', label: 'Visakhapatnam bureau', geo: cityGeo('visakhapatnam'), maxItems: 28, maxAgeHours: 72 }),
+
+  // Added in the coverage expansion: Tamil Nadu districts (Tamil desks translated to English).
+  f({ id: 'abp-ta-vellore', sourceId: 'abp-tamil', url: 'https://tamil.abplive.com/news/vellore/feed', label: 'Vellore', geo: cityGeo('vellore'), language: 'ta', maxItems: 10, maxAgeHours: 168 }),
+  f({ id: 'abp-ta-tirunelveli', sourceId: 'abp-tamil', url: 'https://tamil.abplive.com/news/tirunelveli/feed', label: 'Tirunelveli', geo: cityGeo('tirunelveli'), language: 'ta', maxItems: 10, maxAgeHours: 168 }),
+  f({ id: 'abp-ta-thanjavur', sourceId: 'abp-tamil', url: 'https://tamil.abplive.com/news/thanjavur/feed', label: 'Thanjavur', geo: cityGeo('thanjavur'), language: 'ta', maxItems: 10, maxAgeHours: 72 }),
+  f({ id: 'abp-ta-kanchipuram', sourceId: 'abp-tamil', url: 'https://tamil.abplive.com/news/kanchipuram/feed', label: 'Kanchipuram', geo: cityGeo('kanchipuram'), language: 'ta', maxItems: 10, maxAgeHours: 72 }),
+  f({ id: 'abp-ta-chengalpattu', sourceId: 'abp-tamil', url: 'https://tamil.abplive.com/news/chengalpattu/feed', label: 'Chengalpattu', geo: cityGeo('chengalpattu'), language: 'ta', maxItems: 10, maxAgeHours: 72 }),
+  f({ id: 'n18-ta-nilgiris', sourceId: 'news18-tamil', url: 'https://tamil.news18.com/commonfeeds/v1/tam/rss/nilgiris.xml', label: 'Nilgiris (Ooty)', geo: cityGeo('ooty'), language: 'ta', maxItems: 10, maxAgeHours: 72 }),
+
+  // Karnataka, Kerala, Andhra Pradesh and Puducherry.
+  f({ id: 'ie-bengaluru', sourceId: ie, url: 'https://indianexpress.com/section/cities/bangalore/feed/', label: 'Bengaluru', geo: cityGeo('bengaluru'), maxItems: 24, maxAgeHours: 72 }),
+  f({ id: 'toi-mysuru', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3942693.cms', label: 'Mysuru city', geo: cityGeo('mysuru'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'hindu-mangaluru', sourceId: hindu, url: 'https://www.thehindu.com/news/cities/mangalore/feeder/default.rss', label: 'Mangaluru bureau', geo: cityGeo('mangaluru'), maxItems: 24, maxAgeHours: 72 }),
+  f({ id: 'toi-mangaluru', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3942690.cms', label: 'Mangaluru city', geo: cityGeo('mangaluru'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'toi-hubballi', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3942695.cms', label: 'Hubballi city', geo: cityGeo('hubballi'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'hindu-kozhikode', sourceId: hindu, url: 'https://www.thehindu.com/news/cities/Kozhikode/feeder/default.rss', label: 'Kozhikode bureau', geo: cityGeo('kozhikode'), maxItems: 24, maxAgeHours: 72 }),
+  f({ id: 'hindu-vijayawada', sourceId: hindu, url: 'https://www.thehindu.com/news/cities/Vijayawada/feeder/default.rss', label: 'Vijayawada bureau', geo: cityGeo('vijayawada'), maxItems: 24, maxAgeHours: 72 }),
+  f({ id: 'hindu-puducherry', sourceId: hindu, url: 'https://www.thehindu.com/news/cities/Puducherry/feeder/default.rss', label: 'Puducherry bureau', geo: cityGeo('puducherry'), maxItems: 20, maxAgeHours: 72 }),
+
+  // Maharashtra and Gujarat.
+  f({ id: 'toi-nagpur', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/442002.cms', label: 'Nagpur city', geo: cityGeo('nagpur'), maxItems: 16, maxAgeHours: 72 }),
+  f({ id: 'toi-thane', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3831863.cms', label: 'Thane city', geo: cityGeo('thane'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'toi-surat', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3942660.cms', label: 'Surat city', geo: cityGeo('surat'), maxItems: 16, maxAgeHours: 72 }),
+  f({ id: 'toi-vadodara', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3942666.cms', label: 'Vadodara city', geo: cityGeo('vadodara'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'toi-rajkot', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3942663.cms', label: 'Rajkot city', geo: cityGeo('rajkot'), maxItems: 14, maxAgeHours: 72 }),
+
+  // Madhya Pradesh, Uttar Pradesh, Haryana, Chandigarh, Punjab and Uttarakhand.
+  f({ id: 'ht-bhopal', sourceId: 'hindustan-times', url: 'https://www.hindustantimes.com/feeds/rss/cities/bhopal-news/rssfeed.xml', label: 'Bhopal', geo: cityGeo('bhopal'), maxItems: 8, maxAgeHours: 72 }),
+  f({ id: 'toi-noida', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/8021716.cms', label: 'Noida city', geo: cityGeo('noida'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'ht-noida', sourceId: 'hindustan-times', url: 'https://www.hindustantimes.com/feeds/rss/cities/noida-news/rssfeed.xml', label: 'Noida & NCR', geo: cityGeo('noida'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'toi-kanpur', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3947067.cms', label: 'Kanpur city', geo: cityGeo('kanpur'), maxItems: 16, maxAgeHours: 72 }),
+  f({ id: 'toi-varanasi', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3947071.cms', label: 'Varanasi city', geo: cityGeo('varanasi'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'toi-prayagraj', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3947060.cms', label: 'Prayagraj (Allahabad)', geo: cityGeo('prayagraj'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'toi-gurugram', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/6547154.cms', label: 'Gurugram city', geo: cityGeo('gurugram'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'ht-gurugram', sourceId: 'hindustan-times', url: 'https://www.hindustantimes.com/feeds/rss/cities/gurugram-news/rssfeed.xml', label: 'Gurugram', geo: cityGeo('gurugram'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'toi-chandigarh', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/-2128816762.cms', label: 'Chandigarh city', geo: cityGeo('chandigarh'), maxItems: 16, maxAgeHours: 72 }),
+  f({ id: 'ht-chandigarh', sourceId: 'hindustan-times', url: 'https://www.hindustantimes.com/feeds/rss/cities/chandigarh-news/rssfeed.xml', label: 'Chandigarh', geo: cityGeo('chandigarh'), maxItems: 18, maxAgeHours: 72 }),
+  f({ id: 'ie-chandigarh', sourceId: ie, url: 'https://indianexpress.com/section/cities/chandigarh/feed/', label: 'Chandigarh', geo: cityGeo('chandigarh'), maxItems: 18, maxAgeHours: 72 }),
+  f({ id: 'toi-ludhiana', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3947051.cms', label: 'Ludhiana city', geo: cityGeo('ludhiana'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'ht-dehradun', sourceId: 'hindustan-times', url: 'https://www.hindustantimes.com/feeds/rss/cities/dehradun-news/rssfeed.xml', label: 'Dehradun', geo: cityGeo('dehradun'), maxItems: 8, maxAgeHours: 72 }),
+
+  // Bihar, Jharkhand, Odisha, Assam and Goa.
+  f({ id: 'toi-patna', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/-2128817995.cms', label: 'Patna city', geo: cityGeo('patna'), maxItems: 16, maxAgeHours: 72 }),
+  f({ id: 'ht-patna', sourceId: 'hindustan-times', url: 'https://www.hindustantimes.com/feeds/rss/cities/patna-news/rssfeed.xml', label: 'Patna', geo: cityGeo('patna'), maxItems: 8, maxAgeHours: 72 }),
+  f({ id: 'toi-ranchi', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/4118245.cms', label: 'Ranchi city', geo: cityGeo('ranchi'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'ht-ranchi', sourceId: 'hindustan-times', url: 'https://www.hindustantimes.com/feeds/rss/cities/ranchi-news/rssfeed.xml', label: 'Ranchi', geo: cityGeo('ranchi'), maxItems: 8, maxAgeHours: 72 }),
+  f({ id: 'toi-bhubaneswar', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/4118235.cms', label: 'Bhubaneswar city', geo: cityGeo('bhubaneswar'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'toi-guwahati', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/4118215.cms', label: 'Guwahati city', geo: cityGeo('guwahati'), maxItems: 14, maxAgeHours: 72 }),
+  f({ id: 'toi-goa', sourceId: toi, url: 'https://timesofindia.indiatimes.com/rssfeeds/3012535.cms', label: 'Goa', geo: cityGeo('panaji'), maxItems: 14, maxAgeHours: 72 }),
 ];
 
 const STATE_FEEDS: FeedDef[] = [

@@ -601,7 +601,9 @@ function LocationSheetContent({
     state.source === 'gps'
       ? state.matched
         ? `Matched from GPS${detected ? ` · ${detected}` : ''}`
-        : `GPS${detected ? ` · ${detected}` : ''} — no dedicated city edition`
+        : state.nearestFallback
+          ? `Nearest supported edition from GPS${detected ? ` · ${detected}` : ''}${state.distanceKm ? ` (~${state.distanceKm} km)` : ''}`
+          : `GPS${detected ? ` · ${detected}` : ''} — no dedicated city edition`
       : state.source === 'manual'
         ? 'Chosen manually'
         : 'Default launch edition';

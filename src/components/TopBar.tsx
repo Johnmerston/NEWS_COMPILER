@@ -15,7 +15,11 @@ export function TopBar({ edition, location, onOpenLocation, onOpenAbout, onHome 
   const locateHint =
     location.source === 'gps' && location.matched
       ? 'Edition matched from your location.'
-      : 'Default launch edition.';
+      : location.source === 'gps' && location.nearestFallback
+        ? `Nearest supported edition from your location${location.distanceKm ? `, about ${location.distanceKm} km away` : ''}.`
+        : location.source === 'manual'
+          ? 'Edition chosen manually.'
+          : 'Default launch edition.';
   return (
     <header className="topbar">
       <button type="button" className="brand" onClick={onHome} aria-label="News Compiler — go to For You">
