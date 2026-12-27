@@ -37,6 +37,7 @@ On iPhone: open the link in Safari → **Share → Add to Home Screen**. It laun
 | Tap the **LIVE** wire | Open the Live wire sheet with recent hard-news signals |
 | Tap the **channel label** or a **dot** in the bottom rail | Jump to any section |
 | Tap the **location chip** | Use GPS or pick a city edition |
+| Tap the **refresh icon** in the top bar | Start fresh from For You, story 1 (clears saved reading positions) |
 | Arrow keys (desktop / external keyboard) | Same four directions as swiping |
 | **Esc** | Close an open sheet |
 
@@ -225,7 +226,7 @@ npm run build && npm run preview -- --port 4173
 npm run smoke
 ```
 
-It checks 103 behaviours: onboarding and deck geometry at 390×844, 430×932, 375×667, 360×640 and 320×568; publisher logo loading and the alert-palette tokens; the 50-city location picker; one-screen overflow; 1:1 drag tracking, ~2.2° tilt, reduced commit thresholds, short quick flicks, a slightly diagonal swipe, tap safety, failed-swipe return, and all four swipe directions; short and long ticker loops, press-to-pause/resume, resizing, and a mocked single-headline wire; fallback cards; translated provenance (original Tamil headline preserved); the opaque sticky top bar and absence of the iOS top-blur status-bar tag; an emulated iOS Home Screen launch with the viewport-height correction; wire/channel/About/location sheets; GPS match and unsupported-city fallback; manual Mumbai edition switch; service-worker offline reload; the landscape portrait-only gate; and app console errors. For the GitHub Pages base, set `SMOKE_URL=http://127.0.0.1:4173/NEWS_COMPILER/` after building/previewing with `VITE_BASE_PATH=/NEWS_COMPILER/`. The smoke test is a local QA tool, not part of CI.
+It checks 106 behaviours: onboarding and deck geometry at 390×844, 430×932, 375×667, 360×640 and 320×568; publisher logo loading and the alert-palette tokens; the 50-city location picker; reading-position resume and the top-bar start-fresh refresh reset; one-screen overflow; 1:1 drag tracking, ~2.2° tilt, reduced commit thresholds, short quick flicks, a slightly diagonal swipe, tap safety, failed-swipe return, and all four swipe directions; short and long ticker loops, press-to-pause/resume, resizing, and a mocked single-headline wire; fallback cards; translated provenance (original Tamil headline preserved); the opaque sticky top bar and absence of the iOS top-blur status-bar tag; an emulated iOS Home Screen launch with the viewport-height correction; wire/channel/About/location sheets; GPS match and unsupported-city fallback; manual Mumbai edition switch; service-worker offline reload; the landscape portrait-only gate; and app console errors. For the GitHub Pages base, set `SMOKE_URL=http://127.0.0.1:4173/NEWS_COMPILER/` after building/previewing with `VITE_BASE_PATH=/NEWS_COMPILER/`. The smoke test is a local QA tool, not part of CI.
 
 ## Location & privacy
 

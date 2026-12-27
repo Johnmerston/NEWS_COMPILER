@@ -1,4 +1,4 @@
-import { ChevronDown, Info, MapPin } from 'lucide-react';
+import { ChevronDown, Info, MapPin, RefreshCw } from 'lucide-react';
 import type { CityInfo } from '../types';
 import type { LocationState } from '../lib/news';
 import { BrandMark } from './BrandMark';
@@ -9,9 +9,10 @@ interface TopBarProps {
   onOpenLocation: () => void;
   onOpenAbout: () => void;
   onHome: () => void;
+  onRefresh: () => void;
 }
 
-export function TopBar({ edition, location, onOpenLocation, onOpenAbout, onHome }: TopBarProps) {
+export function TopBar({ edition, location, onOpenLocation, onOpenAbout, onHome, onRefresh }: TopBarProps) {
   const locateHint =
     location.source === 'gps' && location.matched
       ? 'Edition matched from your location.'
@@ -41,6 +42,15 @@ export function TopBar({ edition, location, onOpenLocation, onOpenAbout, onHome 
           <MapPin size={13} strokeWidth={2.5} aria-hidden="true" />
           <span className="loc-name">{edition.name}</span>
           <ChevronDown size={13} strokeWidth={2.5} aria-hidden="true" />
+        </button>
+        <button
+          type="button"
+          className="icon-btn topbar-refresh"
+          onClick={onRefresh}
+          aria-label="Refresh: start fresh from the first story in For You"
+          title="Start fresh from the top"
+        >
+          <RefreshCw size={16} strokeWidth={2.3} aria-hidden="true" />
         </button>
         <button
           type="button"

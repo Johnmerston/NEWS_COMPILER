@@ -325,6 +325,14 @@ export default function App() {
     navigateTo({ channelId: 'top', storyIndex: 0 }, 'jump');
   }, [navigateTo, resolved]);
 
+  // Explicit "refresh" / back-to-start action: clear every saved channel
+  // position and return to the first story of For You.
+  const handleStartFresh = useCallback(() => {
+    setStoryByChannel({});
+    setChannelId('top');
+    setNavDirection('jump');
+  }, []);
+
   const applyLocation = useCallback(
     (next: LocationState, closeAfter: boolean) => {
       const previousEditionId = effectiveLocation?.editionId;
@@ -457,6 +465,7 @@ export default function App() {
                     }}
                     onOpenAbout={() => setSheet({ type: 'about' })}
                     onHome={handleHome}
+                    onRefresh={handleStartFresh}
                   />
                   <WireTicker
                     wireStories={wireStories}

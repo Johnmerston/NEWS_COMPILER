@@ -660,6 +660,60 @@ async function main() {
     await ctx.close();
   }
 
+  // --------------------------- reading resume + top-bar start-fresh button
+  {
+    const freshCtx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+      colorScheme: 'dark',
+    });
+    const { page: rp } = await loadPage(freshCtx);
+    await dismissOnboarding(rp);
+    await rp.waitForSelector('.story-card', { timeout: 15000 });
+    await rp.waitForTimeout(600);
+
+    await rp.keyboard.press('ArrowRight');
+    await rp.waitForTimeout(850);
+    const moved = await rp.evaluate(rectInfo);
+    await rp.waitForTimeout(300);
+    await rp.reload({ waitUntil: 'domcontentloaded' });
+    await rp.waitForSelector('.story-card', { timeout: 15000 });
+    await rp.waitForTimeout(650);
+    const resumed = await rp.evaluate(rectInfo);
+    check(
+      'Reading position resumes after a reload',
+      moved.storyCount === '02/34' && resumed.storyCount === '02/34' && resumed.railName === 'For You',
+      { moved: moved.storyCount, resumed: resumed.storyCount },
+    );
+
+    await rp.locator('.topbar-refresh').click();
+    await rp.waitForTimeout(700);
+    const reset = await rp.evaluate(rectInfo);
+    const stored = await rp.evaluate(() => JSON.parse(localStorage.getItem('news-compiler:v1') || '{}'));
+    check(
+      'Top-bar refresh resets to For You story 1 and clears saved channel positions',
+      reset.storyCount === '01/34' &&
+        reset.railName === 'For You' &&
+        /CH 01/.test(reset.railChannelKicker ?? '') &&
+        stored.channelId === 'top' &&
+        Object.keys(stored.storyByChannel ?? {}).length === 0,
+      { count: reset.storyCount, rail: reset.railName, kicker: reset.railChannelKicker, stored },
+    );
+
+    await rp.reload({ waitUntil: 'domcontentloaded' });
+    await rp.waitForSelector('.story-card', { timeout: 15000 });
+    await rp.waitForTimeout(650);
+    const afterResetReload = await rp.evaluate(rectInfo);
+    check(
+      'Refresh reset persists across another reload',
+      afterResetReload.storyCount === '01/34' && afterResetReload.railName === 'For You',
+      { count: afterResetReload.storyCount, rail: afterResetReload.railName },
+    );
+    await freshCtx.close();
+  }
+
   // -------------------------- ticker with a short wire + viewport resizing
   {
     const snapshot = await (await fetch(new URL('data/news.json', BASE_URL).href, { cache: 'no-store' })).json();

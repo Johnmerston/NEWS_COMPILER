@@ -341,7 +341,8 @@ ul {
   transform: scale(0.94);
 }
 
-.topbar-info {
+.topbar-info,
+.topbar-refresh {
   width: 32px;
   height: 32px;
 }
@@ -3080,6 +3081,20 @@ a.source-row:active .source-cta {
 
   .headline--medium {
     font-size: clamp(26px, min(9.8vw, 5.2vh), 40px);
+  }
+}
+
+@media (max-width: 350px) {
+  .loc-chip {
+    width: 32px;
+    padding: 0;
+    justify-content: center;
+    gap: 0;
+  }
+
+  .loc-name,
+  .loc-chip svg:last-child {
+    display: none;
   }
 }
 
