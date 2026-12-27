@@ -397,7 +397,7 @@ export default function App() {
     }
   }, [applyLocation, snapshot]);
 
-  const showOnboarding = Boolean(snapshot && resolved && edition && !onboarded);
+  const showOnboarding = !onboarded;
   const sheetOpen = sheet !== null;
   const stale = snapshot ? now - Date.parse(snapshot.generatedAt) > STALE_AFTER_MS : false;
   const locationNote = snapshot && effectiveLocation ? locationMessage(effectiveLocation, snapshot.cities) : null;
@@ -415,7 +415,8 @@ export default function App() {
   return (
     <>
       <div className={`app ${showOnboarding ? 'is-locked' : ''}`}>
-        {!snapshot || !resolved || !edition || !effectiveLocation ? (
+        {!showOnboarding &&
+          (!snapshot || !resolved || !edition || !effectiveLocation ? (
           <div className="boot" role="status" aria-live="polite">
             <div className="boot-inner">
               <div className="boot-brand">
@@ -444,11 +445,9 @@ export default function App() {
               )}
             </div>
           </div>
-        ) : (
-          <>
-            {!showOnboarding && (
-              <>
-                <div className="app-main" inert={sheetOpen ? true : undefined}>
+          ) : (
+            <>
+              <div className="app-main" inert={sheetOpen ? true : undefined}>
                   <TopBar
                     edition={edition}
                     location={effectiveLocation}
@@ -517,14 +516,12 @@ export default function App() {
                     />
                   </Suspense>
                 )}
-              </>
-            )}
+            </>
+          ))}
 
-            <AnimatePresence>
-              {showOnboarding && <Onboarding onDismiss={() => setOnboarded(true)} />}
-            </AnimatePresence>
-          </>
-        )}
+        <AnimatePresence>
+          {showOnboarding && <Onboarding onDismiss={() => setOnboarded(true)} />}
+        </AnimatePresence>
       </div>
       <RotateGate />
     </>
