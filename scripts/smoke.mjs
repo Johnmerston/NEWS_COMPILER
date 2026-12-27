@@ -79,12 +79,42 @@ const rectInfo = () => {
   };
 };
 
-async function swipeMouse(page, x1, y1, x2, y2, steps = 12, holdAtEnd = false) {
+const tickerState = (page) =>
+  page.evaluate(() => {
+    const track = document.querySelector('.ticker-track');
+    const sets = [...document.querySelectorAll('.ticker-set')];
+    const viewport = document.querySelector('.wire-window');
+    const style = track ? getComputedStyle(track) : null;
+    let matrix = null;
+    if (style?.transform && style.transform !== 'none') {
+      try {
+        matrix = new DOMMatrixReadOnly(style.transform);
+      } catch {
+        matrix = null;
+      }
+    }
+    return {
+      transform: style?.transform ?? null,
+      tx: matrix ? matrix.e : null,
+      ty: matrix ? matrix.f : null,
+      copies: sets.length,
+      setWidth: sets[0]?.getBoundingClientRect().width ?? 0,
+      totalWidth: track?.getBoundingClientRect().width ?? 0,
+      viewportWidth: viewport?.clientWidth ?? 0,
+    };
+  });
+
+function coversTickerWindow(state) {
+  // At the end of a cycle the visible window needs setWidth + viewportWidth of track.
+  return state.copies >= 2 && state.setWidth > 0 && state.totalWidth >= state.setWidth + state.viewportWidth - 1;
+}
+
+async function swipeMouse(page, x1, y1, x2, y2, steps = 12, holdAtEnd = false, stepDelay = 12) {
   await page.mouse.move(x1, y1);
   await page.mouse.down();
   for (let i = 1; i <= steps; i += 1) {
     await page.mouse.move(x1 + ((x2 - x1) * i) / steps, y1 + ((y2 - y1) * i) / steps);
-    await page.waitForTimeout(12);
+    if (stepDelay > 0) await page.waitForTimeout(stepDelay);
   }
   if (holdAtEnd) return;
   await page.mouse.up();
@@ -177,11 +207,34 @@ async function main() {
   check('No black-translucent status-bar tag (prevents iOS 26+ top blur)', header.meta === null, { meta: header.meta });
   check('Top bar is opaque, full-width and sticky at top 0', header.position === 'sticky' && header.bg === 'rgb(10, 10, 12)' && header.backdrop === 'none' && header.top === '0px' && Math.abs((header.rect?.width ?? 0) - 390) < 1, header);
 
-  // Ticker must actually move (JS rAF marquee, not a CSS animation).
-  const tickerA = await page.evaluate(() => getComputedStyle(document.querySelector('.ticker-track')).transform);
+  // Ticker: JS rAF marquee, enough repeated sets to cover the window, and
+  // press-to-pause / smooth-resume.
+  const tickerA = await tickerState(page);
   await page.waitForTimeout(450);
-  const tickerB = await page.evaluate(() => getComputedStyle(document.querySelector('.ticker-track')).transform);
-  check('Live wire ticker is moving', Boolean(tickerA && tickerB && tickerA !== tickerB), { before: tickerA, after: tickerB });
+  const tickerB = await tickerState(page);
+  check('Live wire ticker is moving', Boolean(tickerA.transform && tickerB.transform && tickerA.transform !== tickerB.transform), { before: tickerA.transform, after: tickerB.transform });
+  check('Live wire has enough copies to cover the whole loop', coversTickerWindow(tickerA), { copies: tickerA.copies, setWidth: +tickerA.setWidth.toFixed(1), totalWidth: +tickerA.totalWidth.toFixed(1), viewportWidth: tickerA.viewportWidth });
+
+  const wireBox = await page.locator('.wire').boundingBox();
+  const pressX = wireBox.x + wireBox.width * 0.72;
+  const pressY = wireBox.y + wireBox.height / 2;
+  await page.mouse.move(pressX, pressY);
+  await page.mouse.down();
+  await page.waitForTimeout(140);
+  const pausedA = await tickerState(page);
+  await page.waitForTimeout(300);
+  const pausedB = await tickerState(page);
+  check('Ticker pauses while pressed', pausedA.transform !== null && pausedA.transform === pausedB.transform, { at: pausedA.tx, later: pausedB.tx });
+  // Move off the ticker while still holding: pointer-leave resumes it without a jump.
+  await page.mouse.move(pressX, wireBox.y + wireBox.height + 70, { steps: 5 });
+  await page.waitForTimeout(120);
+  const resumedA = await tickerState(page);
+  await page.waitForTimeout(320);
+  const resumedB = await tickerState(page);
+  await page.mouse.up();
+  await page.waitForTimeout(120);
+  check('Ticker resumes smoothly after press ends', resumedA.transform !== null && resumedB.transform !== null && resumedA.transform !== resumedB.transform, { at: resumedA.tx, later: resumedB.tx });
+  check('Press-pause on the ticker does not open a sheet or navigate', await page.evaluate(() => !document.querySelector('.sheet-panel') && document.querySelector('.rail-story-count')?.textContent?.trim() === '01/34'));
 
   // Anchor attributes and target.
   const anchor = await page.evaluate(() => {
@@ -194,16 +247,27 @@ async function main() {
   const before = await page.evaluate(rectInfo);
   const deckBox = await page.locator('.deck').boundingBox();
   const cy = deckBox.y + deckBox.height * 0.46;
-  await swipeMouse(page, deckBox.x + deckBox.width * 0.78, cy, deckBox.x + deckBox.width * 0.2, cy, 10, true);
+  const dragEndX = deckBox.x + deckBox.width * 0.2;
+  const expectedDragX = dragEndX - (deckBox.x + deckBox.width * 0.78);
+  await swipeMouse(page, deckBox.x + deckBox.width * 0.78, cy, dragEndX, cy, 10, true);
   await page.screenshot({ path: path.join(SHOTS, '02b-dragging.png') });
-  const midDrag = await page.evaluate(() => ({
-    ghost: Boolean(document.querySelector('.card-ghost')),
-    dragTransform: getComputedStyle(document.querySelector('.card-drag')).transform,
-  }));
+  const midDrag = await page.evaluate(() => {
+    const el = document.querySelector('.card-drag');
+    const m = el ? new DOMMatrixReadOnly(getComputedStyle(el).transform) : null;
+    return {
+      ghost: Boolean(document.querySelector('.card-ghost')),
+      dragTransform: el ? getComputedStyle(el).transform : 'none',
+      tx: m ? m.e : 0,
+      ty: m ? m.f : 0,
+      rotationDeg: m ? (Math.atan2(m.b, m.a) * 180) / Math.PI : 0,
+    };
+  });
   await page.mouse.up();
   await page.waitForTimeout(850);
   let after = await page.evaluate(rectInfo);
   check('Horizontal drag renders a live transform', midDrag.dragTransform !== 'none', midDrag);
+  check('Card tracks the finger about 1:1 during a drag', Math.abs(midDrag.tx - expectedDragX) <= 2 && Math.abs(midDrag.ty) <= 1, { tx: +midDrag.tx.toFixed(2), expected: +expectedDragX.toFixed(2), ty: +midDrag.ty.toFixed(2) });
+  check('Card tilt stays subtle while dragging', Math.abs(midDrag.rotationDeg) <= 2.35, { rotationDeg: +midDrag.rotationDeg.toFixed(2) });
   check('Swipe left advances to next story', after.storyCount !== before.storyCount && after.headlineText !== before.headlineText, { before: before.storyCount, after: after.storyCount });
   check('Swipe does not accidentally open a sheet', !after.sheetOpen && after.modalCount === 0);
 
@@ -213,11 +277,23 @@ async function main() {
   after = await page.evaluate(rectInfo);
   check('Swipe right returns to previous story', after.storyCount === before.storyCount && after.headlineText === before.headlineText, { count: after.storyCount, headline: after.headlineText?.slice(0, 50) });
 
-  // Small drag bounces back.
-  await swipeMouse(page, deckBox.x + deckBox.width * 0.6, cy, deckBox.x + deckBox.width * 0.5, cy, 6);
-  await page.waitForTimeout(600);
+  // Small drag bounces back with a short spring and leaves no residual offset.
+  await swipeMouse(page, deckBox.x + deckBox.width * 0.57, cy, deckBox.x + deckBox.width * 0.54, cy, 4);
+  await page.waitForTimeout(450);
   after = await page.evaluate(rectInfo);
+  const bounced = await page.evaluate(() => {
+    const el = document.querySelector('.card-drag');
+    const m = el ? new DOMMatrixReadOnly(getComputedStyle(el).transform) : null;
+    return { tx: m ? m.e : 99, ty: m ? m.f : 99, rotationDeg: m ? (Math.atan2(m.b, m.a) * 180) / Math.PI : 99 };
+  });
   check('A short drag snaps back without navigating', after.storyCount === before.storyCount && after.headlineText === before.headlineText);
+  check('Failed swipe returns cleanly to rest', Math.abs(bounced.tx) < 1 && Math.abs(bounced.ty) < 1 && Math.abs(bounced.rotationDeg) < 0.2, bounced);
+
+  // A plain tap in the middle of the card must not navigate.
+  await page.mouse.click(deckBox.x + deckBox.width * 0.5, deckBox.y + deckBox.height * 0.42);
+  await page.waitForTimeout(250);
+  after = await page.evaluate(rectInfo);
+  check('Tap on the card does not navigate', after.storyCount === before.storyCount && !after.sheetOpen, { count: after.storyCount, sheet: after.sheetOpen });
 
   // Real touch pointer sequence via CDP (what a phone actually sends).
   const cdp = await context.newCDPSession(page);
@@ -240,6 +316,29 @@ async function main() {
   await page.waitForTimeout(900);
   after = await page.evaluate(rectInfo);
   check('Touch swipe right returns without opening a link', after.storyCount === '01/34' && !after.sheetOpen, { count: after.storyCount });
+
+  // A fast, shorter flick (below the distance threshold) should commit.
+  await swipeMouse(page, deckBox.x + deckBox.width * 0.64, cy, deckBox.x + deckBox.width * 0.52, cy, 3, false, 0);
+  await page.waitForTimeout(650);
+  after = await page.evaluate(rectInfo);
+  check('Short quick flick left advances the story', after.storyCount === '02/34', { count: after.storyCount });
+  await swipeMouse(page, deckBox.x + deckBox.width * 0.48, cy, deckBox.x + deckBox.width * 0.6, cy, 3, false, 0);
+  await page.waitForTimeout(650);
+  after = await page.evaluate(rectInfo);
+  check('Short quick flick right returns to the previous story', after.storyCount === '01/34', { count: after.storyCount });
+
+  // Slightly diagonal drag (84px left, 74px up): dominant horizontal axis wins
+  // with the less sensitive lock, and the story changes rather than stalling.
+  const diagStartX = deckBox.x + deckBox.width * 0.68;
+  const diagStartY = deckBox.y + deckBox.height * 0.58;
+  await swipeMouse(page, diagStartX, diagStartY, diagStartX - 84, diagStartY - 74, 12);
+  await page.waitForTimeout(700);
+  after = await page.evaluate(rectInfo);
+  check('Slightly diagonal swipe locks to its dominant horizontal axis', after.storyCount === '02/34', { count: after.storyCount, vyKicker: after.railChannelKicker });
+  await page.keyboard.press('ArrowLeft');
+  await page.waitForTimeout(700);
+  after = await page.evaluate(rectInfo);
+  check('Keyboard previous restores the story after the diagonal swipe', after.storyCount === '01/34', { count: after.storyCount });
 
   // Vertical swipe up: next channel (Local).
   await swipeMouse(page, deckBox.x + deckBox.width * 0.5, deckBox.y + deckBox.height * 0.62, deckBox.x + deckBox.width * 0.5, deckBox.y + deckBox.height * 0.2, 10);
@@ -532,8 +631,69 @@ async function main() {
     }
     check(`${viewport.name}: first 10 cards keep clean separation between kicker and source row`, overflowCount === 0, worst ?? { overflowCount });
     await p.screenshot({ path: path.join(SHOTS, `v-${viewport.name}-card11.png`) });
-    check(`${viewport.name}: no console/page errors`, pErrors.length === 0, pErrors.slice(0, 5));
+    // Publisher images/CDNs can fail transiently; the UI falls back to text
+    // cards by design. Only page errors and non-resource console errors fail here.
+    const appErrors = pErrors.filter((message) => !/Failed to load resource|net::ERR_/i.test(message));
+    check(`${viewport.name}: no app console/page errors`, appErrors.length === 0, pErrors.slice(0, 5));
     await ctx.close();
+  }
+
+  // -------------------------- ticker with a short wire + viewport resizing
+  {
+    const snapshot = await (await fetch(new URL('data/news.json', BASE_URL).href, { cache: 'no-store' })).json();
+    const wireId = snapshot.wire[0] ?? snapshot.stories[0].id;
+    const shortSource = snapshot.sources.find((source) => source.id === 'bbc') ?? snapshot.sources[0];
+    const shortSnapshot = {
+      ...snapshot,
+      wire: [wireId],
+      stories: snapshot.stories.map((story) =>
+        story.id === wireId
+          ? { ...story, title: 'Short wire test', sourceId: shortSource.id, breaking: false }
+          : story,
+      ),
+    };
+
+    const shortCtx = await browser.newContext({
+      viewport: { width: 390, height: 844 },
+      deviceScaleFactor: 2,
+      isMobile: true,
+      hasTouch: true,
+      userAgent:
+        'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1',
+      locale: 'en-IN',
+      colorScheme: 'dark',
+      serviceWorkers: 'block',
+    });
+    await shortCtx.route('**/data/news.json*', (route) =>
+      route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(shortSnapshot) }),
+    );
+    const sp = await shortCtx.newPage();
+    sp.setDefaultTimeout(10000);
+    await sp.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
+    await sp.waitForSelector('.app-main', { timeout: 15000 });
+    await dismissOnboarding(sp);
+    await sp.waitForTimeout(450);
+
+    const shortA = await tickerState(sp);
+    await sp.waitForTimeout(420);
+    const shortB = await tickerState(sp);
+    check('Short single-headline wire duplicates enough sets to cover its window', shortA.copies >= 3 && coversTickerWindow(shortA), { copies: shortA.copies, setWidth: +shortA.setWidth.toFixed(1), totalWidth: +shortA.totalWidth.toFixed(1), viewportWidth: shortA.viewportWidth });
+    check('Short single-headline wire scrolls continuously', Boolean(shortA.transform && shortB.transform && shortA.transform !== shortB.transform), { before: shortA.tx, after: shortB.tx });
+
+    await sp.setViewportSize({ width: 320, height: 640 });
+    await sp.waitForTimeout(350);
+    const narrowA = await tickerState(sp);
+    await sp.waitForTimeout(320);
+    const narrowB = await tickerState(sp);
+    check('Short wire adapts to a 320px viewport and keeps scrolling', coversTickerWindow(narrowA) && narrowA.transform !== narrowB.transform, { copies: narrowA.copies, setWidth: +narrowA.setWidth.toFixed(1), viewportWidth: narrowA.viewportWidth, before: narrowA.tx, after: narrowB.tx });
+
+    await sp.setViewportSize({ width: 430, height: 932 });
+    await sp.waitForTimeout(350);
+    const wideA = await tickerState(sp);
+    await sp.waitForTimeout(320);
+    const wideB = await tickerState(sp);
+    check('Short wire adapts after resizing up to 430px and keeps scrolling', coversTickerWindow(wideA) && wideA.transform !== wideB.transform, { copies: wideA.copies, setWidth: +wideA.setWidth.toFixed(1), viewportWidth: wideA.viewportWidth, before: wideA.tx, after: wideB.tx });
+    await shortCtx.close();
   }
 
   // ------------------------------------------- emulated iOS Home Screen app

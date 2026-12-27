@@ -17,7 +17,7 @@ On iPhone: open the link in Safari → **Share → Add to Home Screen**. It laun
 ## What it is
 
 - **One story per screen, one hand, zero page scroll.** The deck fills the viewport, respects iPhone safe areas, and never extends past one screen.
-- **Two axes of swiping.** Left / right moves through stories. Up / down changes section.
+- **Two axes of swiping.** Left / right moves through stories. Up / down changes section. The dominant axis locks after only 5px, cards follow the finger 1:1 while a target exists, and a short deliberate drag (~15% of card width or ~9.5% of height) or a quick aligned flick commits. Taps and small finger jitter never navigate; failed swipes settle back on a short spring.
 - **Trust is visible on every card.** Publisher name and monogram, byline when the feed exposes one, published/updated time, corroboration count, translation label, and a clear **Read at source ↗** link to the publisher.
 - **No social forwards, no full-article scraping, no AI-written summaries.** Headlines and excerpts are the publisher's own, with tracking parameters stripped. Cards always link to the original.
 - **Tamil is translated and labelled.** Tamil and other-language copy is machine-translated into English; story details preserve the original headline in its native script.
@@ -101,7 +101,7 @@ Three iOS-specific measures keep the installed app full-screen and smooth:
 
 - **No top blur.** The app deliberately omits `apple-mobile-web-app-status-bar-style` (in particular, not `black-translucent`). On iOS 26+, that tag triggers the system's frosted scroll-edge blur over the top of the page. Instead, the top bar is a full-width, opaque, sticky element at `top: 0` with no `backdrop-filter`; WebKit samples its colour for the status-bar strip and hides the blur. **iOS captures this status-bar mode when the icon is added.** If you installed an earlier version, delete its Home Screen icon and add it again after this update to pick up the blur fix.
 - **Full-screen height on cold launch.** iOS standalone apps can start with a viewport one status-bar shorter than the screen, leaving an empty band under the bottom rail. An inline bootstrap flags iPhone/iPad Home Screen mode before paint; CSS sizes the root with `100vh` so WebKit re-measures to the full screen, then the app pins `--app-height` to the settled `innerHeight` (and keeps it in sync on resize). In standalone mode `html`, `body` and `#root` sit in normal flow rather than a fixed root. Safari tabs and desktop keep `100dvh` and the centred phone frame.
-- **Reliable ticker.** The live wire is driven by a `requestAnimationFrame` transform loop rather than a CSS flex marquee, so it keeps moving in iOS Safari/standalone and never gets stuck in a sticky-hover pause. If Reduce Motion is enabled, it stops scrolling and advances one headline at a time instead of freezing.
+- **Reliable ticker.** The live wire is driven by a `requestAnimationFrame` pixel loop at a steady 38 px/s. It measures one headline set and the visible window, then renders as many identical copies as needed to cover the whole loop — including a one-headline wire — and re-measures on font load and resize without resetting its position. Touching/pressing pauses it; leaving or releasing eases it back up to speed. If Reduce Motion is enabled, it stops scrolling and advances one headline at a time instead of freezing.
 
 Removing a Home Screen icon also removes that web app's local storage and cache on iOS; the onboarding primer will show again after you re-add it.
 
@@ -125,7 +125,8 @@ src/
   components/StoryCard.tsx  Photo / typographic fallback card, chips, source link
   components/Sheets.tsx Location, channels, wire, story provenance, About & sources
   components/Onboarding.tsx  One-screen gesture primer
-  lib/gesture.ts        Pure drag-axis, threshold, direction helpers
+  lib/gesture.ts        Drag-axis lock, commit thresholds, flick rules, rubber-band and tilt helpers
+  lib/ticker.ts         Marquee copy-count, loop wrapping and speed-easing helpers
   lib/news.ts           Relative time, geocode → edition resolution, formatting
   lib/storage.ts        Validated localStorage persistence (no coordinates)
   lib/viewport.ts       iOS Home Screen viewport bootstrap/correction
@@ -186,7 +187,7 @@ npm run build && npm run preview -- --port 4173
 npm run smoke
 ```
 
-It checks 85 behaviours: onboarding and deck geometry at 390×844, 430×932, 375×667, 360×640 and 320×568; one-screen overflow; mouse and real touch-pointer swipes; bounce-back; fallback cards; translated provenance (original Tamil headline preserved); the ticker's JS marquee; the opaque sticky top bar and absence of the iOS top-blur status-bar tag; an emulated iOS Home Screen launch with the viewport-height correction; wire/channel/About/location sheets; GPS match and unsupported-city fallback; manual Mumbai edition switch; service-worker offline reload; the landscape portrait-only gate; and console errors. For the GitHub Pages base, set `SMOKE_URL=http://127.0.0.1:4173/NEWS_COMPILER/` after building/previewing with `VITE_BASE_PATH=/NEWS_COMPILER/`. The smoke test is a local QA tool, not part of CI.
+It checks 101 behaviours: onboarding and deck geometry at 390×844, 430×932, 375×667, 360×640 and 320×568; one-screen overflow; 1:1 drag tracking, ~2.2° tilt, reduced commit thresholds, short quick flicks, a slightly diagonal swipe, tap safety, failed-swipe return, and all four swipe directions; short and long ticker loops, press-to-pause/resume, resizing, and a mocked single-headline wire; fallback cards; translated provenance (original Tamil headline preserved); the opaque sticky top bar and absence of the iOS top-blur status-bar tag; an emulated iOS Home Screen launch with the viewport-height correction; wire/channel/About/location sheets; GPS match and unsupported-city fallback; manual Mumbai edition switch; service-worker offline reload; the landscape portrait-only gate; and app console errors. For the GitHub Pages base, set `SMOKE_URL=http://127.0.0.1:4173/NEWS_COMPILER/` after building/previewing with `VITE_BASE_PATH=/NEWS_COMPILER/`. The smoke test is a local QA tool, not part of CI.
 
 ## Location & privacy
 

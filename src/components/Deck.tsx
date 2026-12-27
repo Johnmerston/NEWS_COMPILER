@@ -11,7 +11,19 @@ import { animate, motion, useMotionValue, useReducedMotion, type AnimationPlayba
 import { ChevronLeft, ChevronRight } from 'lucide-react';
 import type { ChannelId, CityInfo, Snapshot, Story } from '../types';
 import { CHANNELS } from '../channels';
-import { axisLock, clamp, directionFromDrag, rubberBand, shouldCommitDrag, type Direction, type DragAxis, type NavDirection } from '../lib/gesture';
+import {
+  axisLock,
+  clamp,
+  directionFromDrag,
+  distanceThreshold,
+  dragRotation,
+  rubberBand,
+  shouldCommitDrag,
+  TAP_CANCEL_SLOP,
+  type Direction,
+  type DragAxis,
+  type NavDirection,
+} from '../lib/gesture';
 import { EmptyStoryCard, StoryCard } from './StoryCard';
 
 export interface NavTarget {
@@ -174,10 +186,12 @@ export function Deck({
 
   const bounceBack = (axis: DragAxis, velocity: number) => {
     stopSprings();
-    const common = { type: 'spring' as const, stiffness: 430, damping: 38, mass: 0.8 };
+    // Overdamped, short spring: returns cleanly without a long wobble, using
+    // only a damped share of the release velocity so it stays subtle.
+    const common = { type: 'spring' as const, stiffness: 520, damping: 42, mass: 0.7, restDelta: 0.5, restSpeed: 10 };
     springControlsRef.current = [
-      animate(x, 0, { ...common, velocity: axis === 'x' ? velocity : 0 }),
-      animate(y, 0, { ...common, velocity: axis === 'y' ? velocity : 0 }),
+      animate(x, 0, { ...common, velocity: axis === 'x' ? velocity * 0.72 : 0 }),
+      animate(y, 0, { ...common, velocity: axis === 'y' ? velocity * 0.72 : 0 }),
       animate(rotate, 0, common),
     ];
   };
@@ -218,18 +232,20 @@ export function Deck({
       let exitX = 0;
       let exitY = 0;
       let exitRotate = start.rotate;
+      // Keep the outgoing tilt small; it should feel like a card sliding away,
+      // not a spinning panel.
       if (direction === 'next') {
         exitX = -travelX;
-        exitRotate = -4;
+        exitRotate = -2.2;
       } else if (direction === 'prev') {
         exitX = travelX;
-        exitRotate = 4;
+        exitRotate = 2.2;
       } else if (direction === 'up') {
         exitY = -travelY;
-        exitRotate = clamp(start.rotate, -2.5, 2.5);
+        exitRotate = clamp(start.rotate, -1.2, 1.2);
       } else {
         exitY = travelY;
-        exitRotate = clamp(start.rotate, -2.5, 2.5);
+        exitRotate = clamp(start.rotate, -1.2, 1.2);
       }
 
       if (!currentGhost) {
@@ -304,8 +320,14 @@ export function Deck({
 
   const beginDrag = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (event.pointerType === 'mouse' && event.button !== 0) return;
-    if (ghostRef.current) return;
+    // Ignore a second finger while a drag session is already active.
+    if (sessionRef.current) return;
     stopSprings();
+    // A new touch cancels any pending click-reset timer from the previous swipe.
+    if (resetClickTimer.current !== null) {
+      window.clearTimeout(resetClickTimer.current);
+      resetClickTimer.current = null;
+    }
     x.set(0);
     y.set(0);
     rotate.set(0);
@@ -347,8 +369,12 @@ export function Deck({
       const dt = Math.max(1, stamp - session.lastT);
       const instVx = ((clientX - session.lastX) / dt) * 1000;
       const instVy = ((clientY - session.lastY) / dt) * 1000;
-      session.vx = session.vx * 0.6 + instVx * 0.4;
-      session.vy = session.vy * 0.6 + instVy * 0.4;
+      // Time-aware smoothing: a normal 60fps sample blends gently, while a
+      // finger that stopped moving decays the stored velocity almost to zero
+      // before release (so a paused drag cannot trigger a stale flick).
+      const blend = 1 - Math.exp(-dt / 65);
+      session.vx += (instVx - session.vx) * blend;
+      session.vy += (instVy - session.vy) * blend;
       session.lastX = clientX;
       session.lastY = clientY;
       session.lastT = stamp;
@@ -360,12 +386,18 @@ export function Deck({
       const dy = moveEvent.clientY - session.startY;
       sample(moveEvent.clientX, moveEvent.clientY);
 
+      // Suppress the following click once the finger has moved beyond tap
+      // jitter, even if the movement stayed perfectly diagonal and did not
+      // lock an axis yet. Releasing within 8px still behaves like a wobbly tap.
+      if (!suppressClickRef.current && dx * dx + dy * dy >= TAP_CANCEL_SLOP * TAP_CANCEL_SLOP) {
+        suppressClickRef.current = true;
+      }
+
       if (!session.axis) {
-        const lock = axisLock(dx, dy, 9);
+        const lock = axisLock(dx, dy);
         if (!lock) return;
         session.axis = lock;
         session.moved = true;
-        suppressClickRef.current = true;
       }
       moveEvent.preventDefault();
 
@@ -377,21 +409,25 @@ export function Deck({
 
       if (session.axis === 'x') {
         const raw = dx;
+        // 1:1 tracking with the finger while a target exists.
         x.set(hasTarget ? raw : rubberBand(raw));
         y.set(0);
-        rotate.set(hasTarget ? clamp((raw / session.width) * 5, -4.2, 4.2) : clamp((raw / session.width) * 1.2, -1, 1));
+        rotate.set(dragRotation(raw, session.width, hasTarget));
       } else {
         const raw = dy;
+        // 1:1 tracking with the finger while a target exists.
         y.set(hasTarget ? raw : rubberBand(raw));
         x.set(0);
         rotate.set(0);
       }
     };
 
+    let onWindowBlur: (() => void) | undefined;
     const detach = () => {
       window.removeEventListener('pointermove', onMove);
       window.removeEventListener('pointerup', onUp);
       window.removeEventListener('pointercancel', onCancel);
+      if (onWindowBlur) window.removeEventListener('blur', onWindowBlur);
       deckRef.current?.classList.remove('is-dragging');
     };
 
@@ -403,7 +439,10 @@ export function Deck({
       sample(upEvent.clientX, upEvent.clientY);
 
       if (!session.axis) {
-        // A tap. Let links/buttons receive their click normally.
+        // No axis locked: if the pointer wandered beyond tap slop (for example
+        // a perfectly diagonal drag), swallow the synthetic click; otherwise
+        // let links/buttons receive their click normally.
+        if (suppressClickRef.current) scheduleClickReset();
         deckRef.current?.classList.remove('is-dragging');
         return;
       }
@@ -413,7 +452,7 @@ export function Deck({
       const velocity = axis === 'x' ? session.vx : session.vy;
       const direction = directionFromDrag(axis, raw);
       const directTarget = direction ? resolveTarget(direction) : null;
-      const threshold = axis === 'x' ? Math.min(96, session.width * 0.24) : Math.min(104, session.height * 0.16);
+      const threshold = distanceThreshold(axis, session.width, session.height);
 
       scheduleClickReset();
 
@@ -430,17 +469,24 @@ export function Deck({
       }
     };
 
-    const onCancel = (cancelEvent: PointerEvent) => {
-      if (cancelEvent.pointerId !== session.pointerId) return;
+    const cancelDrag = () => {
       detach();
       sessionRef.current = null;
       updateIntent(null);
+      suppressClickRef.current = false;
       bounceBack(session.axis ?? 'x', 0);
     };
 
+    const onCancel = (cancelEvent: PointerEvent) => {
+      if (cancelEvent.pointerId !== session.pointerId) return;
+      cancelDrag();
+    };
+
+    onWindowBlur = cancelDrag;
     window.addEventListener('pointermove', onMove, { passive: false });
     window.addEventListener('pointerup', onUp);
     window.addEventListener('pointercancel', onCancel);
+    window.addEventListener('blur', onWindowBlur);
   };
 
   const handleClickCapture = (event: ReactMouseEvent<HTMLDivElement>) => {
@@ -471,8 +517,8 @@ export function Deck({
             : { x: 0, y: 0, scale: 0.975, opacity: 0 };
   const enterTransition =
     navDirection === 'jump'
-      ? { duration: 0.26, ease: [0.22, 1, 0.36, 1] as const }
-      : { type: 'spring' as const, stiffness: 300, damping: 33, mass: 0.9 };
+      ? { duration: 0.2, ease: [0.22, 1, 0.36, 1] as const }
+      : { type: 'spring' as const, stiffness: 430, damping: 35, mass: 0.8 };
 
   return (
     <div className="deck-area">
@@ -514,8 +560,8 @@ export function Deck({
             key={ghost.key}
             className="card-ghost"
             initial={{ x: ghost.startX, y: ghost.startY, rotate: ghost.startRotate }}
-            animate={{ x: ghost.exitX, y: ghost.exitY, rotate: ghost.exitRotate, opacity: 0.95 }}
-            transition={{ duration: 0.3, ease: [0.32, 0.72, 0.22, 1] }}
+            animate={{ x: ghost.exitX, y: ghost.exitY, rotate: ghost.exitRotate, scale: 0.985, opacity: 0.96 }}
+            transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
             onAnimationComplete={() => {
               setGhost((current) => (current?.key === ghost.key ? null : current));
             }}
