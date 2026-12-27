@@ -25,6 +25,7 @@ import {
   type NavDirection,
 } from '../lib/gesture';
 import { EmptyStoryCard, StoryCard } from './StoryCard';
+import { STORY_PALETTES } from '../palettes';
 
 export interface NavTarget {
   channelId: ChannelId;
@@ -79,22 +80,11 @@ interface Ghost {
   direction: Direction;
 }
 
-const UNDERLAY_PALETTES = [
-  ['#ff6a3d', '#4a1008', '#1c0805'],
-  ['#3a7bfd', '#0b1d4d', '#060b1c'],
-  ['#16a374', '#053326', '#03140f'],
-  ['#d49a2a', '#4a2c06', '#1a0e02'],
-  ['#8b5cf6', '#2a0d59', '#100521'],
-  ['#0e93a8', '#05313a', '#021216'],
-  ['#e0447c', '#4b0b26', '#1c0410'],
-  ['#7b8794', '#1c222b', '#090b0f'],
-] as const;
-
 function paletteFor(id: string | undefined): readonly [string, string, string] {
   const source = id ?? 'underlay';
   let hash = 0;
   for (let i = 0; i < source.length; i += 1) hash = (hash * 31 + source.charCodeAt(i)) | 0;
-  return UNDERLAY_PALETTES[Math.abs(hash) % UNDERLAY_PALETTES.length]!;
+  return STORY_PALETTES[Math.abs(hash) % STORY_PALETTES.length]!;
 }
 
 function DeckUnderlay({ story }: { story?: Story }) {

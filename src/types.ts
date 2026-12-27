@@ -42,7 +42,7 @@ export interface SourceInfo {
   description: string;
   ownership: string;
   sourceClass: SourceClass;
-  /** Solid colour used for the source monogram in the UI. */
+  /** Solid colour used for the fallback initials tile when a publisher logo fails to load. */
   color: string;
 }
 

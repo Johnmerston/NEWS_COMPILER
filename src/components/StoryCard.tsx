@@ -10,6 +10,7 @@ import {
   railLabel,
 } from '../channels';
 import { formatRelativeTime, sourceInitials } from '../lib/news';
+import { STORY_PALETTES } from '../palettes';
 
 export interface StoryCardProps {
   story: Story;
@@ -22,17 +23,6 @@ export interface StoryCardProps {
   animate?: boolean;
   onOpenStory?: (story: Story) => void;
 }
-
-const PALETTES = [
-  { a: '#ff6a3d', b: '#4a1008', c: '#1c0805' },
-  { a: '#3a7bfd', b: '#0b1d4d', c: '#060b1c' },
-  { a: '#16a374', b: '#053326', c: '#03140f' },
-  { a: '#d49a2a', b: '#4a2c06', c: '#1a0e02' },
-  { a: '#8b5cf6', b: '#2a0d59', c: '#100521' },
-  { a: '#0e93a8', b: '#05313a', c: '#021216' },
-  { a: '#e0447c', b: '#4b0b26', c: '#1c0410' },
-  { a: '#7b8794', b: '#1c222b', c: '#090b0f' },
-];
 
 function hashString(value: string): number {
   let hash = 0;
@@ -57,11 +47,36 @@ function timeLabel(story: Story, now: number): string {
   return formatRelativeTime(story.publishedAt, now) || 'Recently';
 }
 
+const LOGO_BASE = `${import.meta.env.BASE_URL}logos/`;
+
 function SourceMark({ source, size = 'md' }: { source?: SourceInfo; size?: 'sm' | 'md' }) {
+  const [logoFailed, setLogoFailed] = useState(false);
+  useEffect(() => {
+    setLogoFailed(false);
+  }, [source?.id]);
+
+  const baseClass = `source-mark source-mark--${size}`;
+
+  if (source && !logoFailed) {
+    return (
+      <span className={`${baseClass} has-logo`} aria-hidden="true">
+        <img
+          className="source-logo"
+          src={`${LOGO_BASE}${source.id}.png`}
+          alt=""
+          loading="lazy"
+          decoding="async"
+          draggable={false}
+          onError={() => setLogoFailed(true)}
+        />
+      </span>
+    );
+  }
+
   return (
     <span
-      className={`source-mark source-mark--${size}`}
-      style={{ backgroundColor: source?.color ?? '#5b6472' }}
+      className={`${baseClass} is-initials`}
+      style={{ backgroundColor: source?.color ?? '#b3261e' }}
       aria-hidden="true"
     >
       {sourceInitials(source?.name ?? '?')}
@@ -93,16 +108,16 @@ export function StoryCard({
   const channelIndex = CHANNELS.findIndex((c) => c.id === channelId);
   const accent = channelAccent(channelId);
   const kicker = kickerFor(channelId, story, edition);
-  const palette = PALETTES[hashString(story.id) % PALETTES.length] ?? PALETTES[0]!;
+  const palette = STORY_PALETTES[hashString(story.id) % STORY_PALETTES.length] ?? STORY_PALETTES[0]!;
   const showImage = Boolean(story.image) && !imageFailed;
   const sizeClass = titleSizeClass(story.title);
   const time = timeLabel(story, now);
   const animClass = animate ? 'reveal' : 'no-anim';
   const openStory = () => onOpenStory?.(story);
   const styleVars = {
-    '--pal-1': palette.a,
-    '--pal-2': palette.b,
-    '--pal-3': palette.c,
+    '--pal-1': palette[0],
+    '--pal-2': palette[1],
+    '--pal-3': palette[2],
     '--accent': accent,
   } as CSSProperties;
   const delay = (ms: number) => ({ '--delay': `${ms}ms` }) as CSSProperties;
@@ -303,9 +318,9 @@ export function EmptyStoryCard({ channelId, edition, animate = true }: EmptyCard
   const channelIndex = CHANNELS.findIndex((c) => c.id === channelId);
   const label = railLabel(channelId, edition);
   const styleVars = {
-    '--pal-1': '#6f7b8a',
-    '--pal-2': '#1b2029',
-    '--pal-3': '#090b0f',
+    '--pal-1': '#b09a84',
+    '--pal-2': '#2c241e',
+    '--pal-3': '#0c0907',
     '--accent': channelAccent(channelId),
   } as CSSProperties;
   return (

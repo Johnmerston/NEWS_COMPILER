@@ -188,6 +188,29 @@ async function main() {
   check('390x844: rail dots + labels visible', info.rail.bottom <= info.vh + 1, { railBottom: info.rail?.bottom, vh: info.vh });
   check('First card has headline and original source link', Boolean(info.headlineText && info.sourceName), { headline: info.headlineText, source: info.sourceName });
 
+  // Publisher logo + alert palette tokens.
+  await page
+    .waitForFunction(() => {
+      const img = document.querySelector('.story-card .source-logo');
+      return Boolean(img && img.complete && img.naturalWidth > 0);
+    }, undefined, { timeout: 5000 })
+    .catch(() => {});
+  const branding = await page.evaluate(() => {
+    const img = document.querySelector('.story-card .source-logo');
+    const initials = document.querySelector('.story-card .source-mark.is-initials');
+    const root = getComputedStyle(document.documentElement);
+    return {
+      logoSrc: img?.getAttribute('src') ?? null,
+      logoLoaded: Boolean(img && img.complete && img.naturalWidth > 0),
+      hasInitialsBox: Boolean(initials),
+      signal: root.getPropertyValue('--signal').trim(),
+      amber: root.getPropertyValue('--amber').trim(),
+      paper: root.getPropertyValue('--paper').trim(),
+    };
+  });
+  check('Story card shows the publisher’s original logo, not an initials box', Boolean(branding.logoSrc && branding.logoSrc.startsWith('/NEWS_COMPILER/logos/') && branding.logoLoaded && !branding.hasInitialsBox), branding);
+  check('Alert newsroom palette tokens are active', branding.signal === '#ff3b30' && branding.amber === '#ffb000' && branding.paper === '#f7f1e6', { signal: branding.signal, amber: branding.amber, paper: branding.paper });
+
   // iOS 26+ top blur guards: no black-translucent tag, opaque sticky top bar.
   const header = await page.evaluate(() => {
     const el = document.querySelector('.topbar');
@@ -205,7 +228,7 @@ async function main() {
     };
   });
   check('No black-translucent status-bar tag (prevents iOS 26+ top blur)', header.meta === null, { meta: header.meta });
-  check('Top bar is opaque, full-width and sticky at top 0', header.position === 'sticky' && header.bg === 'rgb(10, 10, 12)' && header.backdrop === 'none' && header.top === '0px' && Math.abs((header.rect?.width ?? 0) - 390) < 1, header);
+  check('Top bar is opaque, full-width and sticky at top 0', header.position === 'sticky' && header.bg === 'rgb(7, 8, 10)' && header.backdrop === 'none' && header.top === '0px' && Math.abs((header.rect?.width ?? 0) - 390) < 1, header);
 
   // Ticker: JS rAF marquee, enough repeated sets to cover the window, and
   // press-to-pause / smooth-resume.

@@ -26,8 +26,8 @@ export default defineConfig(() => {
           display: 'standalone',
           display_override: ['standalone', 'minimal-ui'],
           orientation: 'portrait-primary',
-          theme_color: '#0a0a0c',
-          background_color: '#0a0a0c',
+          theme_color: '#07080a',
+          background_color: '#07080a',
           categories: ['news', 'magazines'],
           icons: [
             { src: 'icons/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },

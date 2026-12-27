@@ -1,23 +1,24 @@
 /* ==========================================================================
    News Compiler — visual system
-   One-screen editorial deck. Dark ink, warm paper, signal orange.
+   One-screen editorial deck. Alert red, ink black, newsprint paper, hazard amber.
    ========================================================================== */
 
 :root {
-  --ink: #0a0a0c;
-  --ink-2: #101114;
-  --ink-3: #17191e;
-  --paper: #f3eee4;
-  --paper-2: #d7d1c6;
-  --muted: rgba(243, 238, 228, 0.64);
-  --muted-2: rgba(243, 238, 228, 0.42);
-  --line: rgba(243, 238, 228, 0.12);
-  --line-strong: rgba(243, 238, 228, 0.2);
-  --signal: #ff5a36;
-  --signal-2: #ff7d5b;
-  --amber: #f0b35a;
-  --danger: #ff7070;
-  --ok: #7ee2a8;
+  --ink: #07080a;
+  --ink-2: #0c0e12;
+  --ink-3: #15181e;
+  --paper: #f7f1e6;
+  --paper-2: #d8cfbf;
+  --muted: rgba(247, 241, 230, 0.68);
+  --muted-2: rgba(247, 241, 230, 0.45);
+  --line: rgba(247, 241, 230, 0.13);
+  --line-strong: rgba(247, 241, 230, 0.24);
+  --signal: #ff3b30;
+  --signal-2: #ff6257;
+  --amber: #ffb000;
+  --amber-2: #ffc94a;
+  --danger: #ff5c5c;
+  --ok: #5fe08c;
   --font-display: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
   --font-ui: 'Space Grotesk Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
   --font-mono: 'JetBrains Mono Variable', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
@@ -51,7 +52,7 @@ body,
 }
 
 html {
-  background: #060607;
+  background: #040506;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 }
@@ -67,9 +68,9 @@ body {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   background:
-    radial-gradient(1100px 760px at 12% 10%, rgba(255, 90, 54, 0.1), transparent 58%),
-    radial-gradient(900px 700px at 88% 90%, rgba(58, 123, 253, 0.08), transparent 60%),
-    #060607;
+    radial-gradient(1100px 760px at 12% 10%, rgba(255, 59, 48, 0.1), transparent 58%),
+    radial-gradient(900px 700px at 88% 90%, rgba(255, 176, 0, 0.08), transparent 60%),
+    #040506;
 }
 
 #root {
@@ -87,7 +88,7 @@ html.ios-standalone {
   --app-height: 100vh;
   height: 100vh;
   height: var(--app-height);
-  background: #0a0a0c;
+  background: #07080a;
   overflow: hidden;
 }
 
@@ -98,7 +99,7 @@ html.ios-standalone body {
   height: 100vh;
   height: var(--app-height);
   overflow: hidden;
-  background: #0a0a0c;
+  background: #07080a;
 }
 
 html.ios-standalone #root {
@@ -145,7 +146,7 @@ ul {
 }
 
 ::selection {
-  background: rgba(255, 90, 54, 0.4);
+  background: rgba(255, 59, 48, 0.4);
   color: #fff;
 }
 
@@ -171,7 +172,7 @@ ul {
   height: 100vh;
   height: var(--app-height, 100dvh);
   overflow: hidden;
-  background: #0a0a0c;
+  background: #07080a;
   isolation: isolate;
 }
 
@@ -180,11 +181,11 @@ ul {
     width: min(440px, 100vw);
     height: min(900px, calc(100dvh - 32px));
     border-radius: 40px;
-    border: 1px solid rgba(255, 255, 255, 0.11);
+    border: 1px solid rgba(247, 241, 230, 0.12);
     box-shadow:
-      0 44px 110px rgba(0, 0, 0, 0.7),
-      0 0 0 8px rgba(255, 255, 255, 0.028),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+      0 44px 110px rgba(0, 0, 0, 0.74),
+      0 0 0 8px rgba(255, 59, 48, 0.035),
+      inset 0 0 0 1px rgba(247, 241, 230, 0.045);
   }
 }
 
@@ -194,7 +195,8 @@ ul {
   flex-direction: column;
   height: 100%;
   background:
-    radial-gradient(90% 36% at 80% 0%, rgba(255, 90, 54, 0.055), transparent 70%),
+    radial-gradient(90% 38% at 78% 0%, rgba(255, 59, 48, 0.13), transparent 70%),
+    radial-gradient(70% 30% at 8% 100%, rgba(255, 176, 0, 0.055), transparent 70%),
     var(--ink);
 }
 
@@ -232,7 +234,7 @@ ul {
 
 .brand-mark {
   flex: 0 0 auto;
-  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.35));
+  filter: drop-shadow(0 2px 9px rgba(255, 59, 48, 0.28));
 }
 
 .brand-text {
@@ -357,7 +359,7 @@ ul {
   overflow: hidden;
   text-align: left;
   color: var(--paper);
-  background: #0e0f12;
+  background: #0b0c0f;
   border-top: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
   cursor: pointer;
@@ -381,31 +383,31 @@ ul {
   font-size: 8.5px;
   font-weight: 700;
   letter-spacing: 0.15em;
-  color: var(--signal);
-  background: rgba(255, 90, 54, 0.085);
-  border-right: 1px solid var(--line);
+  color: #1a0403;
+  background: var(--signal);
+  border-right: 1px solid rgba(0, 0, 0, 0.28);
 }
 
 .wire--stale .wire-label {
-  color: var(--amber);
-  background: rgba(240, 179, 90, 0.08);
+  color: #1a1100;
+  background: var(--amber);
 }
 
 .wire--saved .wire-label {
   color: var(--muted);
-  background: rgba(255, 255, 255, 0.04);
+  background: rgba(247, 241, 230, 0.06);
 }
 
 .wire-dot {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: var(--signal);
+  background: #fff;
   animation: pulseRing 2.1s ease-out infinite;
 }
 
 .wire--stale .wire-dot {
-  background: var(--amber);
+  background: #1a1100;
   animation: none;
 }
 
@@ -501,10 +503,11 @@ ul {
   height: 100%;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background: #111216;
+  background: #0d0e12;
   box-shadow:
-    0 18px 44px rgba(0, 0, 0, 0.38),
-    0 0 0 1px rgba(255, 255, 255, 0.075);
+    0 18px 44px rgba(0, 0, 0, 0.5),
+    0 0 0 1px rgba(247, 241, 230, 0.085),
+    0 0 46px rgba(255, 59, 48, 0.07);
   touch-action: none;
   user-select: none;
   -webkit-user-select: none;
@@ -539,7 +542,7 @@ ul {
 .underlay-shade {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(8, 8, 10, 0.2), rgba(8, 8, 10, 0.66));
+  background: linear-gradient(180deg, rgba(6, 6, 8, 0.2), rgba(6, 6, 8, 0.66));
 }
 
 .card-enter {
@@ -555,7 +558,7 @@ ul {
   inset: 0;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background: #111216;
+  background: #0d0e12;
   cursor: grab;
   touch-action: none;
   will-change: transform;
@@ -594,7 +597,7 @@ ul {
   height: 42px;
   border-radius: 999px;
   color: #fff;
-  background: rgba(10, 10, 12, 0.42);
+  background: rgba(7, 8, 10, 0.42);
   border: 1px solid rgba(255, 255, 255, 0.14);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -613,7 +616,7 @@ ul {
 
 .edge-btn:hover:not(:disabled) {
   opacity: 1;
-  background: rgba(10, 10, 12, 0.68);
+  background: rgba(7, 8, 10, 0.68);
 }
 
 .edge-btn:active:not(:disabled) {
@@ -640,7 +643,7 @@ ul {
   height: 100%;
   overflow: hidden;
   border-radius: var(--radius-card);
-  background: var(--pal-3, #111216);
+  background: var(--pal-3, #0d0e12);
   color: #fff;
   isolation: isolate;
 }
@@ -664,11 +667,11 @@ ul {
   pointer-events: none;
   background: linear-gradient(
     180deg,
-    rgba(5, 6, 8, 0.62) 0%,
-    rgba(5, 6, 8, 0.14) 24%,
-    rgba(5, 6, 8, 0.34) 50%,
-    rgba(5, 6, 8, 0.84) 80%,
-    rgba(5, 6, 8, 0.97) 100%
+    rgba(6, 5, 5, 0.62) 0%,
+    rgba(6, 5, 5, 0.14) 24%,
+    rgba(6, 5, 5, 0.34) 50%,
+    rgba(6, 5, 5, 0.84) 80%,
+    rgba(6, 5, 5, 0.97) 100%
   );
 }
 
@@ -775,7 +778,7 @@ ul {
   padding: 0 11px 0 9px;
   overflow: hidden;
   border-radius: 999px;
-  background: rgba(10, 10, 12, 0.52);
+  background: rgba(7, 8, 10, 0.52);
   border: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
@@ -812,7 +815,7 @@ ul {
   height: 34px;
   border-radius: 50%;
   color: #fff;
-  background: rgba(10, 10, 12, 0.52);
+  background: rgba(7, 8, 10, 0.52);
   border: 1px solid rgba(255, 255, 255, 0.16);
   backdrop-filter: blur(14px) saturate(1.2);
   -webkit-backdrop-filter: blur(14px) saturate(1.2);
@@ -820,7 +823,7 @@ ul {
 }
 
 button.card-info:hover {
-  background: rgba(10, 10, 12, 0.72);
+  background: rgba(7, 8, 10, 0.72);
 }
 
 button.card-info:active {
@@ -853,7 +856,7 @@ button.card-info:active {
   padding: 3px 8px;
   border-radius: 8px;
   color: rgba(255, 255, 255, 0.92);
-  background: rgba(10, 10, 12, 0.5);
+  background: rgba(7, 8, 10, 0.5);
   border: 1px solid rgba(255, 255, 255, 0.19);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -877,16 +880,16 @@ button.card-info:active {
 }
 
 .chip--breaking {
-  color: #1a0904;
+  color: #1a0403;
   background: var(--signal);
   border-color: transparent;
   font-weight: 700;
 }
 
 .chip--developing {
-  color: #fff;
-  background: rgba(255, 90, 54, 0.22);
-  border-color: rgba(255, 125, 91, 0.55);
+  color: #ffe2a6;
+  background: rgba(255, 176, 0, 0.19);
+  border-color: rgba(255, 176, 0, 0.58);
 }
 
 .pulse-dot {
@@ -895,16 +898,16 @@ button.card-info:active {
   width: 6px;
   height: 6px;
   border-radius: 50%;
-  background: #1a0904;
+  background: #1a0403;
   animation: pulseDot 1.6s ease-in-out infinite;
 }
 
 .chip--breaking .pulse-dot {
-  background: #1a0904;
+  background: #1a0403;
 }
 
 .pulse-dot--soft {
-  background: var(--signal-2);
+  background: var(--amber);
   animation: pulseRingSoft 2.2s ease-out infinite;
 }
 
@@ -920,7 +923,7 @@ button.card-info:active {
   margin-left: -2px;
   border-radius: 50%;
   background: #fff;
-  border: 1px solid rgba(10, 10, 12, 0.65);
+  border: 1px solid rgba(7, 8, 10, 0.65);
   opacity: 0.92;
 }
 
@@ -1020,7 +1023,8 @@ button.card-info:active {
 }
 
 a.source-row:hover .source-cta {
-  background: #fff;
+  background: var(--amber);
+  color: #1a1100;
 }
 
 a.source-row:active .source-cta {
@@ -1032,6 +1036,7 @@ a.source-row:active .source-cta {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  overflow: hidden;
   border-radius: 8px;
   color: #fff;
   font-family: var(--font-ui);
@@ -1042,6 +1047,21 @@ a.source-row:active .source-cta {
   box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.15);
 }
 
+.source-mark.has-logo {
+  background: #fcf8f0;
+  box-shadow:
+    inset 0 0 0 1px rgba(7, 8, 10, 0.16),
+    0 1px 3px rgba(0, 0, 0, 0.32);
+  text-shadow: none;
+}
+
+.source-logo {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
 .source-mark--md {
   width: 32px;
   height: 32px;
@@ -1049,9 +1069,9 @@ a.source-row:active .source-cta {
 }
 
 .source-mark--sm {
-  width: 22px;
-  height: 22px;
-  border-radius: 6px;
+  width: 24px;
+  height: 24px;
+  border-radius: 7px;
   font-size: 8px;
 }
 
@@ -1093,7 +1113,7 @@ a.source-row:active .source-cta {
   padding: 0 12px;
   border-radius: 999px;
   background: var(--paper);
-  color: #111;
+  color: #14100d;
   font-family: var(--font-ui);
   font-size: 11px;
   font-weight: 700;
@@ -1211,12 +1231,12 @@ a.source-row:active .source-cta {
   width: 5px;
   height: 5px;
   border-radius: 999px;
-  background: rgba(243, 238, 228, 0.24);
+  background: rgba(247, 241, 230, 0.24);
   transition: width 0.22s var(--ease-out), background 0.22s ease;
 }
 
 .rail-dot:hover > span {
-  background: rgba(243, 238, 228, 0.55);
+  background: rgba(247, 241, 230, 0.55);
 }
 
 .rail-dot.is-active > span {
@@ -1282,9 +1302,9 @@ a.source-row:active .source-cta {
 }
 
 .btn--primary {
-  color: #190a05;
+  color: #1a0403;
   background: var(--signal);
-  box-shadow: 0 10px 24px rgba(255, 90, 54, 0.22);
+  box-shadow: 0 10px 24px rgba(255, 59, 48, 0.22);
 }
 
 .btn--primary:hover:not(:disabled) {
@@ -1334,7 +1354,7 @@ a.source-row:active .source-cta {
   height: 100%;
   padding: calc(28px + var(--safe-top)) 28px calc(28px + var(--safe-bottom));
   background:
-    radial-gradient(110% 70% at 50% 0%, rgba(255, 90, 54, 0.16), transparent 56%),
+    radial-gradient(110% 70% at 50% 0%, rgba(255, 59, 48, 0.16), transparent 56%),
     var(--ink);
 }
 
@@ -1399,9 +1419,9 @@ a.source-row:active .source-cta {
   display: flex;
   overflow: hidden;
   background:
-    radial-gradient(120% 78% at 88% 0%, rgba(255, 90, 54, 0.24), transparent 55%),
-    radial-gradient(100% 70% at 0% 100%, rgba(58, 123, 253, 0.13), transparent 60%),
-    #09090b;
+    radial-gradient(120% 78% at 88% 0%, rgba(255, 59, 48, 0.24), transparent 55%),
+    radial-gradient(100% 70% at 0% 100%, rgba(255, 176, 0, 0.13), transparent 60%),
+    #060607;
 }
 
 .onboarding-layer::before {
@@ -1493,7 +1513,7 @@ a.source-row:active .source-cta {
   max-width: 37ch;
   font-size: 12.5px;
   line-height: 1.5;
-  color: rgba(243, 238, 228, 0.76);
+  color: rgba(247, 241, 230, 0.76);
 }
 
 .gesture-board {
@@ -1556,7 +1576,7 @@ a.source-row:active .source-cta {
   height: 4px;
   border-radius: 2px;
   background: var(--signal);
-  box-shadow: 0 -8px 0 rgba(11, 11, 13, 0.75), 0 -15px 0 rgba(11, 11, 13, 0.35);
+  box-shadow: 0 -8px 0 rgba(8, 8, 10, 0.75), 0 -15px 0 rgba(8, 8, 10, 0.35);
 }
 
 .mini-arrows {
@@ -1653,7 +1673,7 @@ a.source-row:active .source-cta {
   gap: 8px;
   font-size: 12px;
   line-height: 1.3;
-  color: rgba(243, 238, 228, 0.82);
+  color: rgba(247, 241, 230, 0.82);
 }
 
 .onboarding-trust svg {
@@ -1698,7 +1718,7 @@ a.source-row:active .source-cta {
 .sheet-backdrop {
   position: absolute;
   inset: 0;
-  background: rgba(3, 3, 5, 0.68);
+  background: rgba(3, 2, 3, 0.68);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
 }
@@ -1712,8 +1732,8 @@ a.source-row:active .source-cta {
   max-height: 90%;
   overflow: hidden;
   color: var(--paper);
-  background: #121317;
-  border-top: 1px solid rgba(255, 255, 255, 0.14);
+  background: #0e1014;
+  border-top: 1px solid rgba(255, 59, 48, 0.38);
   border-radius: var(--radius-sheet) var(--radius-sheet) 0 0;
   padding-bottom: var(--safe-bottom);
   box-shadow: 0 -24px 64px rgba(0, 0, 0, 0.56);
@@ -1741,7 +1761,7 @@ a.source-row:active .source-cta {
   gap: 12px;
   padding: 23px 16px 13px 20px;
   border-bottom: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent);
+  background: linear-gradient(180deg, rgba(255, 59, 48, 0.08), transparent);
 }
 
 .sheet-head-text {
@@ -1802,12 +1822,12 @@ a.source-row:active .source-cta {
 .sheet-intro {
   font-size: 13px;
   line-height: 1.5;
-  color: rgba(243, 238, 228, 0.78);
+  color: rgba(247, 241, 230, 0.78);
 }
 
 .about-lede {
   font-size: 13.5px;
-  color: rgba(243, 238, 228, 0.86);
+  color: rgba(247, 241, 230, 0.86);
 }
 
 .sheet-hint {
@@ -1855,15 +1875,15 @@ a.source-row:active .source-cta {
 }
 
 .sheet-pills .chip--breaking {
-  color: #1a0904;
+  color: #1a0403;
   background: var(--signal);
   border-color: transparent;
 }
 
 .sheet-pills .chip--developing {
-  color: var(--paper);
-  background: rgba(255, 90, 54, 0.2);
-  border-color: rgba(255, 125, 91, 0.5);
+  color: #ffe2a6;
+  background: rgba(255, 176, 0, 0.18);
+  border-color: rgba(255, 176, 0, 0.52);
 }
 
 .sheet-note {
@@ -1929,8 +1949,8 @@ a.source-row:active .source-cta {
   gap: 6px;
   padding: 12px 14px;
   border-radius: 14px;
-  background: rgba(255, 90, 54, 0.075);
-  border: 1px solid rgba(255, 90, 54, 0.24);
+  background: rgba(255, 59, 48, 0.075);
+  border: 1px solid rgba(255, 59, 48, 0.24);
 }
 
 .original-title {
@@ -1986,7 +2006,7 @@ a.source-row:active .source-cta {
 .provenance-desc {
   font-size: 12.5px;
   line-height: 1.48;
-  color: rgba(243, 238, 228, 0.8);
+  color: rgba(247, 241, 230, 0.8);
 }
 
 .provenance-owner {
@@ -2097,14 +2117,14 @@ a.source-row:active .source-cta {
   height: 9px;
   margin-top: 5px;
   border-radius: 50%;
-  background: #121317;
+  background: #0e1014;
   border: 2px solid rgba(255, 255, 255, 0.32);
 }
 
 .timeline-item.is-lead .timeline-marker {
   background: var(--signal);
   border-color: var(--signal);
-  box-shadow: 0 0 0 4px rgba(255, 90, 54, 0.16);
+  box-shadow: 0 0 0 4px rgba(255, 59, 48, 0.16);
 }
 
 .timeline-content {
@@ -2138,6 +2158,12 @@ a.source-row:active .source-cta {
   font-size: 7.5px;
 }
 
+.source-card-head .source-mark--sm {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+}
+
 .timeline-time {
   font-family: var(--font-mono);
   font-size: 8.5px;
@@ -2148,7 +2174,7 @@ a.source-row:active .source-cta {
 .timeline-title {
   font-size: 12.5px;
   line-height: 1.42;
-  color: rgba(243, 238, 228, 0.82);
+  color: rgba(247, 241, 230, 0.82);
   text-decoration: underline;
   text-decoration-color: rgba(255, 255, 255, 0.2);
   text-underline-offset: 3px;
@@ -2172,7 +2198,7 @@ a.source-row:active .source-cta {
 .why-block p {
   font-size: 12px;
   line-height: 1.52;
-  color: rgba(243, 238, 228, 0.76);
+  color: rgba(247, 241, 230, 0.76);
 }
 
 .why-block strong {
@@ -2303,7 +2329,7 @@ a.source-row:active .source-cta {
   height: 36px;
   border-radius: 50%;
   color: var(--signal-2);
-  background: rgba(255, 90, 54, 0.14);
+  background: rgba(255, 59, 48, 0.14);
 }
 
 .current-edition-name {
@@ -2338,9 +2364,9 @@ a.source-row:active .source-cta {
   gap: 8px;
   padding: 10px 12px;
   border-radius: 12px;
-  background: rgba(255, 107, 107, 0.1);
-  border: 1px solid rgba(255, 107, 107, 0.28);
-  color: #ffdada;
+  background: rgba(255, 92, 92, 0.1);
+  border: 1px solid rgba(255, 92, 92, 0.28);
+  color: #ffd9d4;
   font-size: 12px;
   line-height: 1.45;
 }
@@ -2348,13 +2374,13 @@ a.source-row:active .source-cta {
 .sheet-alert svg {
   flex: 0 0 auto;
   margin-top: 2px;
-  color: #ff8a8a;
+  color: #ff9086;
 }
 
 .sheet-alert--info {
-  background: rgba(240, 179, 90, 0.08);
-  border-color: rgba(240, 179, 90, 0.26);
-  color: #f5dfbf;
+  background: rgba(255, 176, 0, 0.08);
+  border-color: rgba(255, 176, 0, 0.26);
+  color: #ffe0a8;
 }
 
 .sheet-alert--info svg {
@@ -2433,8 +2459,8 @@ a.source-row:active .source-cta {
 }
 
 .edition-chip.is-active {
-  background: rgba(255, 90, 54, 0.14);
-  border-color: rgba(255, 90, 54, 0.5);
+  background: rgba(255, 59, 48, 0.14);
+  border-color: rgba(255, 59, 48, 0.5);
   color: #fff;
 }
 
@@ -2503,14 +2529,14 @@ a.source-row:active .source-cta {
   font-size: 7.5px;
   backdrop-filter: none;
   -webkit-backdrop-filter: none;
-  background: rgba(255, 90, 54, 0.16);
-  border-color: rgba(255, 90, 54, 0.36);
+  background: rgba(255, 59, 48, 0.16);
+  border-color: rgba(255, 59, 48, 0.36);
   color: var(--paper);
 }
 
 .wire-row-chip.chip--breaking {
   background: var(--signal);
-  color: #1a0904;
+  color: #1a0403;
   border-color: transparent;
 }
 
@@ -2614,12 +2640,12 @@ a.source-row:active .source-cta {
 
 .compiled-dot.is-fresh {
   background: var(--ok);
-  box-shadow: 0 0 0 4px rgba(126, 226, 168, 0.12);
+  box-shadow: 0 0 0 4px rgba(95, 224, 140, 0.12);
 }
 
 .compiled-dot.is-aged {
   background: var(--amber);
-  box-shadow: 0 0 0 4px rgba(240, 179, 90, 0.12);
+  box-shadow: 0 0 0 4px rgba(255, 176, 0, 0.12);
 }
 
 .compiled-title {
@@ -2670,8 +2696,8 @@ a.source-row:active .source-cta {
   width: 24px;
   height: 24px;
   border-radius: 8px;
-  background: rgba(255, 90, 54, 0.12);
-  border: 1px solid rgba(255, 90, 54, 0.25);
+  background: rgba(255, 59, 48, 0.12);
+  border: 1px solid rgba(255, 59, 48, 0.25);
   font-family: var(--font-mono);
   font-size: 8px;
   font-weight: 600;
@@ -2689,7 +2715,7 @@ a.source-row:active .source-cta {
 .rules-list p {
   font-size: 11.5px;
   line-height: 1.5;
-  color: rgba(243, 238, 228, 0.72);
+  color: rgba(247, 241, 230, 0.72);
 }
 
 .issue-list {
@@ -2707,8 +2733,8 @@ a.source-row:active .source-cta {
   gap: 4px 8px;
   padding: 9px 11px;
   border-radius: 11px;
-  background: rgba(255, 107, 107, 0.07);
-  border: 1px solid rgba(255, 107, 107, 0.2);
+  background: rgba(255, 92, 92, 0.07);
+  border: 1px solid rgba(255, 92, 92, 0.2);
   font-size: 11.5px;
   color: rgba(255, 230, 230, 0.9);
 }
@@ -2793,20 +2819,20 @@ a.source-row:active .source-cta {
 
 .feed-pill.is-ok {
   color: var(--ok);
-  border-color: rgba(126, 226, 168, 0.3);
-  background: rgba(126, 226, 168, 0.08);
+  border-color: rgba(95, 224, 140, 0.3);
+  background: rgba(95, 224, 140, 0.08);
 }
 
 .feed-pill.is-partial {
   color: var(--amber);
-  border-color: rgba(240, 179, 90, 0.3);
-  background: rgba(240, 179, 90, 0.08);
+  border-color: rgba(255, 176, 0, 0.3);
+  background: rgba(255, 176, 0, 0.08);
 }
 
 .source-card-desc {
   font-size: 11.5px;
   line-height: 1.48;
-  color: rgba(243, 238, 228, 0.74);
+  color: rgba(247, 241, 230, 0.74);
 }
 
 .source-card-owner {
@@ -2835,7 +2861,7 @@ a.source-row:active .source-cta {
 .fine-print p {
   font-size: 11.5px;
   line-height: 1.55;
-  color: rgba(243, 238, 228, 0.65);
+  color: rgba(247, 241, 230, 0.65);
 }
 
 .fine-print .version-line {
@@ -2865,8 +2891,8 @@ a.source-row:active .source-cta {
     text-align: center;
     color: var(--paper);
     background:
-      radial-gradient(110% 90% at 50% 0%, #1e120e, transparent 60%),
-      #08080a;
+      radial-gradient(110% 90% at 50% 0%, rgba(255, 59, 48, 0.2), transparent 60%),
+      #050506;
   }
 
   .rotate-gate-inner {
@@ -2919,11 +2945,11 @@ a.source-row:active .source-cta {
 
 @keyframes pulseRing {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 90, 54, 0.55);
+    box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.65);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 6px rgba(255, 90, 54, 0);
+    box-shadow: 0 0 0 6px rgba(255, 255, 255, 0);
   }
 }
 
@@ -2941,11 +2967,11 @@ a.source-row:active .source-cta {
 
 @keyframes pulseRingSoft {
   0% {
-    box-shadow: 0 0 0 0 rgba(255, 125, 91, 0.5);
+    box-shadow: 0 0 0 0 rgba(255, 176, 0, 0.55);
   }
   70%,
   100% {
-    box-shadow: 0 0 0 5px rgba(255, 125, 91, 0);
+    box-shadow: 0 0 0 5px rgba(255, 176, 0, 0);
   }
 }
 

@@ -18,7 +18,7 @@ On iPhone: open the link in Safari → **Share → Add to Home Screen**. It laun
 
 - **One story per screen, one hand, zero page scroll.** The deck fills the viewport, respects iPhone safe areas, and never extends past one screen.
 - **Two axes of swiping.** Left / right moves through stories. Up / down changes section. The dominant axis locks after only 5px, cards follow the finger 1:1 while a target exists, and a short deliberate drag (~15% of card width or ~9.5% of height) or a quick aligned flick commits. Taps and small finger jitter never navigate; failed swipes settle back on a short spring.
-- **Trust is visible on every card.** Publisher name and monogram, byline when the feed exposes one, published/updated time, corroboration count, translation label, and a clear **Read at source ↗** link to the publisher.
+- **Trust is visible on every card.** Publisher name and logo, byline when the feed exposes one, published/updated time, corroboration count, translation label, and a clear **Read at source ↗** link to the publisher. The interface uses a high-alert newsroom palette — ink black, breaking red, hazard amber and newsprint paper.
 - **No social forwards, no full-article scraping, no AI-written summaries.** Headlines and excerpts are the publisher's own, with tracking parameters stripped. Cards always link to the original.
 - **Tamil is translated and labelled.** Tamil and other-language copy is machine-translated into English; story details preserve the original headline in its native script.
 - **Location-aware without tracking.** Tap **Use my location** once to pick your city edition; or choose any of 17 supported city editions manually. Coordinates are never stored by the app.
@@ -75,6 +75,8 @@ The registry lives in [`scripts/sources.ts`](scripts/sources.ts) — **24 publis
 
 Every publisher's ownership and a short description appear inside the app under **About → Publishers**. The compiler does not claim this list is exhaustive or perfectly balanced; it is a starting editorial registry that is easy to inspect and change.
 
+Publisher logos are the publishers' own favicons/logos, fetched from their sites or public favicon endpoints into `public/logos/` (see `scripts/fetch-source-logos.ts`). They remain the trademarks of their respective publishers and are shown only to identify where a story came from. If a logo fails to load, the card falls back to an initials tile.
+
 Coimbatore local coverage combines The Hindu, The Times of India, ABP Tamil, Samayam Tamil, News18 Tamil and Covai Mail, plus city mentions in state and national reporting. Tamil feeds cover Coimbatore, Chennai, Madurai, Salem and Tiruchirappalli locally, Tamil Nadu statewide, plus India, World and Cinema.
 
 ## How it updates
@@ -116,11 +118,13 @@ scripts/
   lib/classify.ts       Conservative keyword topic rules (general desks only)
   lib/cluster.ts        Headline-token clustering with numeric/opposite-conflict guards
   lib/playlists.ts      Edition, topic, For You and Live wire playlists with diversity caps
-  generate-icons.ts     PWA / Apple touch icons from SVG
+  generate-icons.ts     Alert-palette favicons / PWA icons graded from design/icon-source.jpg
+  fetch-source-logos.ts Publisher logo fetcher / normaliser (npm run logos)
   smoke.mjs             Playwright-core browser smoke test (Chrome or Edge)
 src/
   App.tsx               Snapshot loading, location, sheets, keyboard, background refresh
   channels.ts            Channel metadata and edition playlist resolution
+  palettes.ts            High-alert fallback card and underlay palette set
   components/Deck.tsx   Pointer-gesture deck, underlay, transition ghost, keyboard + arrows
   components/StoryCard.tsx  Photo / typographic fallback card, chips, source link
   components/Sheets.tsx Location, channels, wire, story provenance, About & sources
@@ -134,7 +138,7 @@ src/
 public/
   data/news.json        Latest compiled snapshot (network-first at runtime; committed fallback)
   favicon.ico, favicon.svg, favicon-16.png, favicon-32.png, apple-touch-icon.png
-  icons/, robots.txt
+  icons/, logos/        PWA icons and publisher logos; robots.txt
 design/
   icon-source.jpg       Source artwork for the favicon / PWA icon generator
 ```
@@ -178,7 +182,7 @@ $env:VITE_BASE_PATH='/NEWS_COMPILER/'; npm run build; npm run preview
 VITE_BASE_PATH=/NEWS_COMPILER/ npm run build && npm run preview
 ```
 
-`npm run ingest` needs outbound network access. The first translation run fetches new Tamil strings; later runs reuse `.cache/translations.json`. Do not commit `.cache/`.
+`npm run ingest` needs outbound network access. The first translation run fetches new Tamil strings; later runs reuse `.cache/translations.json`. Do not commit `.cache/`. `npm run icons` regenerates every favicon/PWA icon from `design/icon-source.jpg`, and `npm run logos` re-fetches the publisher marks into `public/logos/` (both outputs are committed, so deploys need no network for assets).
 
 ### Browser smoke test
 
@@ -190,7 +194,7 @@ npm run build && npm run preview -- --port 4173
 npm run smoke
 ```
 
-It checks 101 behaviours: onboarding and deck geometry at 390×844, 430×932, 375×667, 360×640 and 320×568; one-screen overflow; 1:1 drag tracking, ~2.2° tilt, reduced commit thresholds, short quick flicks, a slightly diagonal swipe, tap safety, failed-swipe return, and all four swipe directions; short and long ticker loops, press-to-pause/resume, resizing, and a mocked single-headline wire; fallback cards; translated provenance (original Tamil headline preserved); the opaque sticky top bar and absence of the iOS top-blur status-bar tag; an emulated iOS Home Screen launch with the viewport-height correction; wire/channel/About/location sheets; GPS match and unsupported-city fallback; manual Mumbai edition switch; service-worker offline reload; the landscape portrait-only gate; and app console errors. For the GitHub Pages base, set `SMOKE_URL=http://127.0.0.1:4173/NEWS_COMPILER/` after building/previewing with `VITE_BASE_PATH=/NEWS_COMPILER/`. The smoke test is a local QA tool, not part of CI.
+It checks 103 behaviours: onboarding and deck geometry at 390×844, 430×932, 375×667, 360×640 and 320×568; publisher logo loading and the alert-palette tokens; one-screen overflow; 1:1 drag tracking, ~2.2° tilt, reduced commit thresholds, short quick flicks, a slightly diagonal swipe, tap safety, failed-swipe return, and all four swipe directions; short and long ticker loops, press-to-pause/resume, resizing, and a mocked single-headline wire; fallback cards; translated provenance (original Tamil headline preserved); the opaque sticky top bar and absence of the iOS top-blur status-bar tag; an emulated iOS Home Screen launch with the viewport-height correction; wire/channel/About/location sheets; GPS match and unsupported-city fallback; manual Mumbai edition switch; service-worker offline reload; the landscape portrait-only gate; and app console errors. For the GitHub Pages base, set `SMOKE_URL=http://127.0.0.1:4173/NEWS_COMPILER/` after building/previewing with `VITE_BASE_PATH=/NEWS_COMPILER/`. The smoke test is a local QA tool, not part of CI.
 
 ## Location & privacy
 
@@ -215,6 +219,7 @@ It checks 101 behaviours: onboarding and deck geometry at 390×844, 430×932, 37
 2. Add `FeedDef` entries: RSS/Atom URL, language (`en` or `ta`), geo (`cityGeo`, `stateGeo`, `NATIONAL`, `WORLD`), dedicated `topics`, `general: false` for soft-topic desks, `maxItems`, `maxAgeHours`, optional `kind: 'opinion'`.
 3. Run `npm run ingest` and check the logged feed health, the About sheet stats and the generated snapshot before pushing.
 4. Add new cities/states to `CITIES` / `STATES` and the matching old city feed URLs; the new edition and its Location picker entry are generated automatically.
+5. Add the publisher's logo/favicon source to `scripts/fetch-source-logos.ts` and run `npm run logos` so cards show its original mark (otherwise they fall back to the initials tile using its badge colour).
 
 ## License
 

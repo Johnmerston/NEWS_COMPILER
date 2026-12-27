@@ -9,12 +9,19 @@ export function BrandMark({ size = 28 }: { size?: number }) {
       aria-hidden="true"
       focusable="false"
     >
-      <rect width="64" height="64" rx="17" fill="#f2ede3" />
-      <rect x="25" y="17" width="25" height="34" rx="6" transform="rotate(8 25 17)" fill="#ff5a36" />
-      <rect x="15" y="14" width="29" height="37" rx="6" fill="#0b0b0d" />
-      <rect x="21" y="22" width="9" height="3.2" rx="1.6" fill="#ff5a36" />
-      <rect x="21" y="29" width="17" height="4.2" rx="2" fill="#f2ede3" />
-      <rect x="21" y="36.5" width="13" height="4.2" rx="2" fill="#f2ede3" opacity="0.72" />
+      <rect width="64" height="64" rx="17" fill="#d9221c" />
+      <path
+        d="M0 42C16 55 45 50 64 28V47C64 56.4 56.4 64 47 64H17C7.6 64 0 56.4 0 47V42Z"
+        fill="#5b0b0b"
+        fillOpacity="0.72"
+      />
+      <rect x="14" y="11" width="36" height="42" rx="5.5" fill="#f7f1e6" />
+      <rect x="20" y="17" width="24" height="5.6" rx="1.6" fill="#17100f" />
+      <rect x="20" y="25.6" width="24" height="3" rx="1.5" fill="#ff3b30" />
+      <rect x="20" y="32" width="12" height="2.8" rx="1.4" fill="#8b776c" />
+      <rect x="35" y="31.5" width="9" height="9.5" rx="2.2" fill="#ffb000" />
+      <rect x="20" y="38" width="12" height="2.8" rx="1.4" fill="#8b776c" />
+      <rect x="20" y="44" width="15" height="3" rx="1.5" fill="#ff3b30" />
     </svg>
   );
 }
