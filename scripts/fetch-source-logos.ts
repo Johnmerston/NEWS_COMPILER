@@ -1,6 +1,6 @@
 /**
  * Downloads each publisher's own logo / favicon and normalises it into a
- * 128×128 PNG at public/logos/<source-id>.png.
+ * 128×128 WebP at public/logos/<source-id>.webp.
  *
  * The generated files are committed, so builds and deploys never need the
  * network for publisher marks. Run this only when refreshing logos:
@@ -65,7 +65,7 @@ async function fetchLogo(entry: { id: string; name: string; url: string }): Prom
           background: { r: 0, g: 0, b: 0, alpha: 0 },
           kernel: 'lanczos3',
         })
-        .png({ compressionLevel: 9 })
+        .webp({ quality: 86, alphaQuality: 100, effort: 6 })
         .toBuffer();
     } catch (error) {
       lastError = error;
@@ -79,16 +79,16 @@ async function main(): Promise<void> {
   await mkdir(LOGOS_DIR, { recursive: true });
   const results = await Promise.all(
     LOGO_SOURCES.map(async (entry) => {
-      const png = await fetchLogo(entry);
-      await writeFile(path.join(LOGOS_DIR, `${entry.id}.png`), png);
-      return `${entry.id}.png: ${png.length} bytes (${entry.name})`;
+      const logo = await fetchLogo(entry);
+      await writeFile(path.join(LOGOS_DIR, `${entry.id}.webp`), logo);
+      return `${entry.id}.webp: ${logo.length} bytes (${entry.name})`;
     }),
   );
 
   await writeFile(
     path.join(LOGOS_DIR, 'README.txt'),
     'Publisher logos / favicons fetched from each publisher’s own site or public favicon endpoint ' +
-      'by scripts/fetch-source-logos.ts (npm run logos) and normalised to 128×128 PNG. ' +
+      'by scripts/fetch-source-logos.ts (npm run logos) and normalised to 128×128 WebP. ' +
       'They remain the trademarks of their respective publishers and are shown only to identify the source.\n',
     'utf8',
   );

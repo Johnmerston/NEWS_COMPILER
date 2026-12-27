@@ -446,74 +446,78 @@ export default function App() {
           </div>
         ) : (
           <>
-            <div className="app-main" inert={sheetOpen || showOnboarding ? true : undefined}>
-              <TopBar
-                edition={edition}
-                location={effectiveLocation}
-                onOpenLocation={() => {
-                  setLocateError(null);
-                  setSheet({ type: 'location' });
-                }}
-                onOpenAbout={() => setSheet({ type: 'about' })}
-                onHome={handleHome}
-              />
-              <WireTicker
-                wireStories={wireStories}
-                snapshot={snapshot}
-                now={now}
-                online={online}
-                stale={stale}
-                onOpen={() => setSheet({ type: 'wire' })}
-              />
-              <Deck
-                playlists={resolved.playlists}
-                channelId={safeChannelId}
-                storyIndex={currentStoryIndex}
-                storyIndices={storyIndices}
-                edition={edition}
-                snapshot={snapshot}
-                now={now}
-                imagesEnabled={!showOnboarding}
-                navDirection={navDirection}
-                keyboardEnabled={!sheetOpen && !showOnboarding}
-                onNavigate={navigateTo}
-                onOpenStorySheet={(story) => setSheet({ type: 'story', story, channelId: safeChannelId })}
-              />
-              <ChannelRail
-                channelId={safeChannelId}
-                storyNumber={currentStories.length ? currentStoryIndex + 1 : 0}
-                storyCount={currentStories.length}
-                edition={edition}
-                counts={resolved.counts}
-                onOpenChannels={() => setSheet({ type: 'channels' })}
-                onSelectChannel={(id) => handleSelectChannel(id)}
-              />
-              <div className="sr-only" aria-live="polite" aria-atomic="true">
-                {liveAnnouncement}
-              </div>
-            </div>
+            {!showOnboarding && (
+              <>
+                <div className="app-main" inert={sheetOpen ? true : undefined}>
+                  <TopBar
+                    edition={edition}
+                    location={effectiveLocation}
+                    onOpenLocation={() => {
+                      setLocateError(null);
+                      setSheet({ type: 'location' });
+                    }}
+                    onOpenAbout={() => setSheet({ type: 'about' })}
+                    onHome={handleHome}
+                  />
+                  <WireTicker
+                    wireStories={wireStories}
+                    snapshot={snapshot}
+                    now={now}
+                    online={online}
+                    stale={stale}
+                    onOpen={() => setSheet({ type: 'wire' })}
+                  />
+                  <Deck
+                    playlists={resolved.playlists}
+                    channelId={safeChannelId}
+                    storyIndex={currentStoryIndex}
+                    storyIndices={storyIndices}
+                    edition={edition}
+                    snapshot={snapshot}
+                    now={now}
+                    imagesEnabled
+                    navDirection={navDirection}
+                    keyboardEnabled={!sheetOpen}
+                    onNavigate={navigateTo}
+                    onOpenStorySheet={(story) => setSheet({ type: 'story', story, channelId: safeChannelId })}
+                  />
+                  <ChannelRail
+                    channelId={safeChannelId}
+                    storyNumber={currentStories.length ? currentStoryIndex + 1 : 0}
+                    storyCount={currentStories.length}
+                    edition={edition}
+                    counts={resolved.counts}
+                    onOpenChannels={() => setSheet({ type: 'channels' })}
+                    onSelectChannel={(id) => handleSelectChannel(id)}
+                  />
+                  <div className="sr-only" aria-live="polite" aria-atomic="true">
+                    {liveAnnouncement}
+                  </div>
+                </div>
 
-            {sheetsLoaded && (
-              <Suspense fallback={null}>
-                <Sheets
-                  sheet={sheet}
-                  currentChannelId={safeChannelId}
-                  snapshot={snapshot}
-                  edition={edition}
-                  location={effectiveLocation}
-                  resolved={resolved}
-                  wireStories={wireStories}
-                  now={now}
-                  online={online}
-                  locating={locating}
-                  locateError={locateError}
-                  onClose={closeSheet}
-                  onUseLocation={() => void handleUseLocation()}
-                  onSelectEdition={handleSelectEdition}
-                  onSelectChannel={(id) => handleSelectChannel(id, true)}
-                  locationNote={locationNote}
-                />
-              </Suspense>
+                {sheetsLoaded && (
+                  <Suspense fallback={null}>
+                    <Sheets
+                      sheet={sheet}
+                      currentChannelId={safeChannelId}
+                      snapshot={snapshot}
+                      edition={edition}
+                      location={effectiveLocation}
+                      resolved={resolved}
+                      wireStories={wireStories}
+                      now={now}
+                      online={online}
+                      locating={locating}
+                      locateError={locateError}
+                      onClose={closeSheet}
+                      onUseLocation={() => void handleUseLocation()}
+                      onSelectEdition={handleSelectEdition}
+                      onSelectChannel={(id) => handleSelectChannel(id, true)}
+                      locationNote={locationNote}
+                    />
+                  </Suspense>
+                )}
+              </>
             )}
 
             <AnimatePresence>

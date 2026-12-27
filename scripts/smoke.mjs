@@ -138,8 +138,7 @@ async function loadPage(context, { clearStorage = true } = {}) {
     await page.evaluate(() => localStorage.clear());
     await page.reload({ waitUntil: 'domcontentloaded' });
   }
-  await page.waitForSelector('.onboarding-layer, .app-main, .boot', { timeout: 15000 });
-  await page.waitForSelector('.app-main, .boot', { timeout: 15000 });
+  await page.waitForSelector('.onboarding-layer, .app-main', { timeout: 15000 });
   await page.waitForTimeout(450);
   return { page, errors };
 }
@@ -693,7 +692,7 @@ async function main() {
     const sp = await shortCtx.newPage();
     sp.setDefaultTimeout(10000);
     await sp.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
-    await sp.waitForSelector('.app-main', { timeout: 15000 });
+    await sp.waitForSelector('.onboarding-layer, .app-main', { timeout: 15000 });
     await dismissOnboarding(sp);
     await sp.waitForTimeout(450);
 
@@ -756,7 +755,8 @@ async function main() {
     const iosErrors = [];
     ip.on('pageerror', (error) => iosErrors.push(error.message));
     await ip.goto(BASE_URL, { waitUntil: 'domcontentloaded' });
-    await ip.waitForSelector('.app-main', { timeout: 15000 });
+    await ip.waitForSelector('.onboarding-layer, .app-main', { timeout: 15000 });
+    await dismissOnboarding(ip);
     await ip.waitForTimeout(1500);
     const iso = await ip.evaluate(() => {
       const app = document.querySelector('.app');

@@ -64,7 +64,7 @@ function SourceMark({ source, size = 'md' }: { source?: SourceInfo; size?: 'sm' 
       <span className={`${baseClass} has-logo`} aria-hidden="true">
         <img
           className="source-logo"
-          src={`${LOGO_BASE}${source.id}.png`}
+          src={`${LOGO_BASE}${source.id}.webp`}
           alt=""
           width={128}
           height={128}

@@ -1,1 +1,1 @@
-Publisher logos / favicons fetched from each publisher’s own site or public favicon endpoint by scripts/fetch-source-logos.ts (npm run logos) and normalised to 128×128 PNG. They remain the trademarks of their respective publishers and are shown only to identify the source.
+Publisher logos / favicons fetched from each publisher’s own site or public favicon endpoint by scripts/fetch-source-logos.ts (npm run logos) and normalised to 128×128 WebP. They remain the trademarks of their respective publishers and are shown only to identify the source.
