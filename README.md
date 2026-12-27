@@ -133,7 +133,10 @@ src/
   styles.css            Design tokens, portrait app shell, cards, sheets, responsive rules
 public/
   data/news.json        Latest compiled snapshot (network-first at runtime; committed fallback)
-  icons/, favicon.svg, apple-touch-icon.png, robots.txt
+  favicon.ico, favicon.svg, favicon-16.png, favicon-32.png, apple-touch-icon.png
+  icons/, robots.txt
+design/
+  icon-source.jpg       Source artwork for the favicon / PWA icon generator
 ```
 
 **Stack:** Vite 8, React 19, TypeScript, Motion (gesture/transition springs), vite-plugin-pwa/Workbox, fast-xml-parser, tsx, Vitest, Sharp. No runtime server or database.
