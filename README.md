@@ -118,11 +118,12 @@ scripts/
   lib/classify.ts       Conservative keyword topic rules (general desks only)
   lib/cluster.ts        Headline-token clustering with numeric/opposite-conflict guards
   lib/playlists.ts      Edition, topic, For You and Live wire playlists with diversity caps
-  generate-icons.ts     Alert-palette favicons / PWA icons graded from design/icon-source.jpg
+  generate-icons.ts     Favicons / PWA icons rasterised from the shared in-app brand mark
   fetch-source-logos.ts Publisher logo fetcher / normaliser (npm run logos)
   smoke.mjs             Playwright-core browser smoke test (Chrome or Edge)
 src/
   App.tsx               Snapshot loading, location, sheets, keyboard, background refresh
+  brand-mark.ts         Shared brand-mark geometry (header logo + every favicon / PWA icon)
   channels.ts            Channel metadata and edition playlist resolution
   palettes.ts            High-alert fallback card and underlay palette set
   components/Deck.tsx   Pointer-gesture deck, underlay, transition ghost, keyboard + arrows
@@ -140,7 +141,7 @@ public/
   favicon.ico, favicon.svg, favicon-16.png, favicon-32.png, apple-touch-icon.png
   icons/, logos/        PWA icons and publisher logos; robots.txt
 design/
-  icon-source.jpg       Source artwork for the favicon / PWA icon generator
+  icon-source.jpg       Original uploaded artwork (reference; icons use src/brand-mark.ts)
 ```
 
 **Stack:** Vite 8, React 19, TypeScript, Motion (gesture/transition springs), vite-plugin-pwa/Workbox, fast-xml-parser, tsx, Vitest, Sharp. No runtime server or database.
@@ -182,7 +183,7 @@ $env:VITE_BASE_PATH='/NEWS_COMPILER/'; npm run build; npm run preview
 VITE_BASE_PATH=/NEWS_COMPILER/ npm run build && npm run preview
 ```
 
-`npm run ingest` needs outbound network access. The first translation run fetches new Tamil strings; later runs reuse `.cache/translations.json`. Do not commit `.cache/`. `npm run icons` regenerates every favicon/PWA icon from `design/icon-source.jpg`, and `npm run logos` re-fetches the publisher marks into `public/logos/` (both outputs are committed, so deploys need no network for assets).
+`npm run ingest` needs outbound network access. The first translation run fetches new Tamil strings; later runs reuse `.cache/translations.json`. Do not commit `.cache/`. `npm run icons` regenerates every favicon/PWA icon from the shared in-app brand mark (`src/brand-mark.ts`), and `npm run logos` re-fetches the publisher marks into `public/logos/` (both outputs are committed, so deploys need no network for assets).
 
 ### Browser smoke test
 
