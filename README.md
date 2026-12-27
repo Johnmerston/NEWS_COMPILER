@@ -97,6 +97,13 @@ The PWA keeps the app shell in the Workbox precache. `data/news.json` is **Netwo
 - Public-repo scheduled workflows can be paused by GitHub after a long period of repository inactivity. If the snapshot stops updating, open **Actions → Compile & deploy → Run workflow** (or push a commit).
 - **Reload app** in the About sheet fetches the newest published snapshot and app version.
 
+## Performance notes
+
+- **Publisher image caps.** Card images are requested from publisher CDNs in card-sized, compressed renditions wherever the publisher's URL scheme allows it (`upgradeImageUrl` in [`scripts/lib/rss.ts`](scripts/lib/rss.ts)): NPR Brightspot at 1200px WebP, Hindustan Times and Mint at 960×540, Indian Express at 1000px, Times of India / Economic Times at 800×450 thumbnails, Business Standard at 826×465, Quintype/Gumlet CDNs at 800px, BBC at 800px, and heavy Hindu PNG screenshots at 480px. No image is dropped; publishers without a resizing rule keep their original feed URL, and each rule has unit tests.
+- **Images off the critical path.** The deck's hero image is not rendered while the onboarding overlay covers it, and the next-story underlay image is requested only after the reader starts a drag or navigates. Both are requested as soon as they are actually visible.
+- **Earlier data + fonts.** An inline bootstrap in `index.html` starts the snapshot fetch in parallel with the JS bundle (and seeds the service-worker `news-data` cache on the first visit, avoiding a duplicate fetch). The four Latin variable fonts are preloaded from `public/fonts/` with inline `@font-face` rules, which removes the onboarding font-swap layout shift. Sheets are lazy-loaded, and the live-wire pulse animates transform/opacity instead of `box-shadow`.
+- **Remaining limits.** GitHub Pages hard-codes a 10-minute cache lifetime for static assets, which cannot be changed from the repo; the service worker precache covers repeat visits. A handful of publisher images outside the resize rules (for example ESPNcricinfo photos and some Covai Mail uploads) still use their original files.
+
 ## iOS Home Screen notes
 
 Three iOS-specific measures keep the installed app full-screen and smooth:
@@ -113,7 +120,7 @@ Removing a Home Screen icon also removes that web app's local storage and cache 
 scripts/
   sources.ts            Editorial registry: publishers, 106 feeds, 17 cities, 11 states
   ingest.ts             Fetch → filter → translate → classify → cluster → rank → snapshot
-  lib/rss.ts            RSS/Atom/RDF parser, HTML/entity cleanup, image & author filters
+  lib/rss.ts            RSS/Atom/RDF parser, HTML/entity cleanup, image/author filters and CDN resize rules
   lib/translate.ts      Batched translation with cache, fallbacks and per-item script detection
   lib/classify.ts       Conservative keyword topic rules (general desks only)
   lib/cluster.ts        Headline-token clustering with numeric/opposite-conflict guards
@@ -139,6 +146,7 @@ src/
 public/
   data/news.json        Latest compiled snapshot (network-first at runtime; committed fallback)
   favicon.ico, favicon.svg, favicon-16.png, favicon-32.png, apple-touch-icon.png
+  fonts/                Preloaded Latin variable fonts (Newsreader, Space Grotesk, JetBrains Mono)
   icons/, logos/        PWA icons and publisher logos; robots.txt
 design/
   icon-source.jpg       Original uploaded artwork (reference; icons use src/brand-mark.ts)

@@ -38,7 +38,7 @@ export default defineConfig(() => {
         workbox: {
           // The JSON snapshot is network-first at runtime, not precached, so a
           // new cloud compile is picked up even if the app shell is a version behind.
-          globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest}'],
+          globPatterns: ['**/*.{js,css,html,svg,png,ico,webmanifest,woff2}'],
           maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
           navigateFallback: 'index.html',
           cleanupOutdatedCaches: true,

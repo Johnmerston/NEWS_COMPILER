@@ -25,7 +25,39 @@
       content="The news, compiled. Not forwarded. One screen, publisher feeds only."
     />
     <meta property="og:type" content="website" />
+    <link rel="preload" href="%BASE_URL%fonts/newsreader-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%BASE_URL%fonts/newsreader-latin-wght-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%BASE_URL%fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="%BASE_URL%fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin />
     <style>
+      @font-face {
+        font-family: 'Newsreader Variable';
+        font-style: normal;
+        font-display: swap;
+        font-weight: 200 800;
+        src: url('%BASE_URL%fonts/newsreader-latin-wght-normal.woff2') format('woff2-variations');
+      }
+      @font-face {
+        font-family: 'Newsreader Variable';
+        font-style: italic;
+        font-display: swap;
+        font-weight: 200 800;
+        src: url('%BASE_URL%fonts/newsreader-latin-wght-italic.woff2') format('woff2-variations');
+      }
+      @font-face {
+        font-family: 'Space Grotesk Variable';
+        font-style: normal;
+        font-display: swap;
+        font-weight: 300 700;
+        src: url('%BASE_URL%fonts/space-grotesk-latin-wght-normal.woff2') format('woff2-variations');
+      }
+      @font-face {
+        font-family: 'JetBrains Mono Variable';
+        font-style: normal;
+        font-display: swap;
+        font-weight: 100 800;
+        src: url('%BASE_URL%fonts/jetbrains-mono-latin-wght-normal.woff2') format('woff2-variations');
+      }
       html,
       body {
         margin: 0;
@@ -48,6 +80,45 @@
           if (ios && standalone) document.documentElement.classList.add('ios-standalone');
         } catch (error) {
           /* Older browsers: the CSS 100dvh fallback still applies. */
+        }
+      })();
+    </script>
+    <script>
+      // Start the snapshot request while the bundle is still loading so the
+      // first card (or the onboarding hand-off) does not wait for React to boot.
+      (function () {
+        try {
+          window.__newsBoot = fetch('%BASE_URL%data/news.json', { cache: 'no-cache' })
+            .then(function (res) {
+              return res.ok ? res.json() : null;
+            })
+            .then(function (data) {
+              try {
+                var top = data && data.playlists && data.playlists.top && data.playlists.top[data.defaultCityId];
+                var firstId = top && top[0];
+                var story = firstId && data.stories && data.stories.find(function (item) {
+                  return item.id === firstId;
+                });
+                if (story && story.image) {
+                  var origin = new URL(story.image, location.href).origin;
+                  if (origin !== location.origin) {
+                    var link = document.createElement('link');
+                    link.rel = 'preconnect';
+                    link.href = origin;
+                    link.crossOrigin = '';
+                    document.head.appendChild(link);
+                  }
+                }
+              } catch (error) {
+                /* Preconnect is an optional hint. */
+              }
+              return data;
+            })
+            .catch(function () {
+              return null;
+            });
+        } catch (error) {
+          window.__newsBoot = null;
         }
       })();
     </script>

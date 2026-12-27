@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence } from 'motion/react';
 import { RefreshCw, WifiOff } from 'lucide-react';
 import type { ChannelId, Snapshot, Story } from './types';
@@ -18,13 +18,24 @@ import { TopBar } from './components/TopBar';
 import { WireTicker } from './components/WireTicker';
 import { Deck, type NavTarget } from './components/Deck';
 import { ChannelRail } from './components/ChannelRail';
-import { Sheets, type SheetState } from './components/Sheets';
+import type { SheetState } from './components/Sheets';
 import { Onboarding } from './components/Onboarding';
 import { BrandMark } from './components/BrandMark';
+
+// Sheets, their icons and share utilities are only needed when a sheet opens;
+// keeping that code out of the initial bundle cuts unused JavaScript on first paint.
+const Sheets = lazy(() => import('./components/Sheets').then((module) => ({ default: module.Sheets })));
 
 const STALE_AFTER_MS = 90 * 60 * 1000;
 const REFRESH_INTERVAL_MS = 5 * 60 * 1000;
 const SNAPSHOT_URL = `${import.meta.env.BASE_URL}data/news.json`;
+
+declare global {
+  interface Window {
+    /** Snapshot request started by the inline bootstrap in index.html. */
+    __newsBoot?: Promise<unknown> | null;
+  }
+}
 
 function validSnapshot(data: unknown): data is Snapshot {
   if (!data || typeof data !== 'object') return false;
@@ -43,6 +54,29 @@ function validSnapshot(data: unknown): data is Snapshot {
     typeof s.summary === 'object' &&
     s.summary !== null
   );
+}
+
+/** Store a snapshot fetched before the service worker controlled the page, so
+ *  the very first visit is already available offline without a second fetch. */
+function seedSnapshotCache(data: Snapshot): void {
+  if (typeof window === 'undefined' || !('caches' in window)) return;
+  try {
+    void window.caches
+      .open('news-data')
+      .then((cache) =>
+        cache.put(
+          SNAPSHOT_URL,
+          new Response(JSON.stringify(data), {
+            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+          }),
+        ),
+      )
+      .catch(() => {
+        /* Storage may be blocked in private mode; the next online load retries. */
+      });
+  } catch {
+    /* Older browsers without Cache Storage still work online. */
+  }
 }
 
 function RotateGate() {
@@ -74,6 +108,7 @@ export default function App() {
   const [onboarded, setOnboarded] = useState<boolean>(initial.onboarded);
   const [navDirection, setNavDirection] = useState<NavDirection>('jump');
   const [sheet, setSheet] = useState<SheetState>(null);
+  const [sheetsLoaded, setSheetsLoaded] = useState(false);
   const [locating, setLocating] = useState(false);
   const [locateError, setLocateError] = useState<string | null>(null);
   const [now, setNow] = useState<number>(() => Date.now());
@@ -85,6 +120,7 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     let firstLoad = true;
+    let lastSnapshotAt = 0;
     // Re-sync after mount too: an offline event can fire between first render
     // and effect attachment when reloading straight into an offline state.
     setOnline(navigator.onLine);
@@ -95,11 +131,21 @@ export default function App() {
         setLoadError(null);
       }
       try {
-        const res = await fetch(SNAPSHOT_URL, { cache: 'no-cache' });
-        if (!res.ok) throw new Error(`The news snapshot returned HTTP ${res.status}.`);
-        const data: unknown = await res.json();
+        let data: unknown = null;
+        if (isInitial && typeof window !== 'undefined' && window.__newsBoot) {
+          data = await window.__newsBoot.catch(() => null);
+        }
+        if (!validSnapshot(data)) {
+          const res = await fetch(SNAPSHOT_URL, { cache: 'no-cache' });
+          if (!res.ok) throw new Error(`The news snapshot returned HTTP ${res.status}.`);
+          data = await res.json();
+        }
         if (!validSnapshot(data)) throw new Error('The news snapshot format was not recognised.');
         if (cancelled) return;
+        lastSnapshotAt = Date.now();
+        // If the worker does not control this page yet, the boot fetch bypassed
+        // its runtime route; seed the same network-first cache ourselves.
+        if (!('serviceWorker' in navigator) || !navigator.serviceWorker.controller) seedSnapshotCache(data);
         setSnapshot(data);
         setLoadError(null);
       } catch (error) {
@@ -129,8 +175,13 @@ export default function App() {
       if (document.visibilityState === 'visible') void load(false);
     }, REFRESH_INTERVAL_MS);
 
+    // Once the service worker is in control, make sure the network-first
+    // snapshot cache is warm. A worker claiming a page that just loaded a fresh
+    // boot snapshot does not need to download the same JSON again (we seeded the
+    // cache above); a later worker update still triggers a quiet refresh.
+    const justLoadedSnapshot = () => lastSnapshotAt > 0 && Date.now() - lastSnapshotAt < 8_000;
     const onControllerChange = () => {
-      if (!cancelled) void load(false);
+      if (!cancelled && !firstLoad && !justLoadedSnapshot()) void load(false);
     };
 
     document.addEventListener('visibilitychange', onVisible);
@@ -143,7 +194,7 @@ export default function App() {
     if ('serviceWorker' in navigator) {
       navigator.serviceWorker.addEventListener('controllerchange', onControllerChange);
       void navigator.serviceWorker.ready.then(() => {
-        if (!cancelled && navigator.serviceWorker.controller) void load(false);
+        if (!cancelled && !firstLoad && navigator.serviceWorker.controller && !justLoadedSnapshot()) void load(false);
       });
     }
 
@@ -162,6 +213,12 @@ export default function App() {
   // iOS Home Screen apps: let the overflowing 100vh root trigger WebKit's
   // full-screen re-measure, then pin the layout to the settled height.
   useEffect(() => installIosStandaloneHeight(), []);
+
+  // Keep the lazy Sheets module mounted after its first open so closing still
+  // plays AnimatePresence's exit animation.
+  useEffect(() => {
+    if (sheet) setSheetsLoaded(true);
+  }, [sheet]);
 
   // Keep relative times honest while the app stays open.
   useEffect(() => {
@@ -416,6 +473,7 @@ export default function App() {
                 edition={edition}
                 snapshot={snapshot}
                 now={now}
+                imagesEnabled={!showOnboarding}
                 navDirection={navDirection}
                 keyboardEnabled={!sheetOpen && !showOnboarding}
                 onNavigate={navigateTo}
@@ -435,24 +493,28 @@ export default function App() {
               </div>
             </div>
 
-            <Sheets
-              sheet={sheet}
-              currentChannelId={safeChannelId}
-              snapshot={snapshot}
-              edition={edition}
-              location={effectiveLocation}
-              resolved={resolved}
-              wireStories={wireStories}
-              now={now}
-              online={online}
-              locating={locating}
-              locateError={locateError}
-              onClose={closeSheet}
-              onUseLocation={() => void handleUseLocation()}
-              onSelectEdition={handleSelectEdition}
-              onSelectChannel={(id) => handleSelectChannel(id, true)}
-              locationNote={locationNote}
-            />
+            {sheetsLoaded && (
+              <Suspense fallback={null}>
+                <Sheets
+                  sheet={sheet}
+                  currentChannelId={safeChannelId}
+                  snapshot={snapshot}
+                  edition={edition}
+                  location={effectiveLocation}
+                  resolved={resolved}
+                  wireStories={wireStories}
+                  now={now}
+                  online={online}
+                  locating={locating}
+                  locateError={locateError}
+                  onClose={closeSheet}
+                  onUseLocation={() => void handleUseLocation()}
+                  onSelectEdition={handleSelectEdition}
+                  onSelectChannel={(id) => handleSelectChannel(id, true)}
+                  locationNote={locationNote}
+                />
+              </Suspense>
+            )}
 
             <AnimatePresence>
               {showOnboarding && <Onboarding onDismiss={() => setOnboarded(true)} />}

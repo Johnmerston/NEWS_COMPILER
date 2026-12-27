@@ -265,12 +265,135 @@ function looksLikeImageUrl(url: string): boolean {
   return false;
 }
 
-function upgradeImageUrl(url: string): string {
-  let next = url.trim();
+/**
+ * Requests a card-sized, compressed rendition from publisher CDNs where their
+ * URL schemes support it. Card images render at <= 440 CSS px (full-bleed), so
+ * these width caps keep full-resolution originals (sometimes multi-megabyte)
+ * off the first paint without dropping any image.
+ */
+export function upgradeImageUrl(rawUrl: string): string {
+  let next = rawUrl.trim();
   if (next.startsWith('//')) next = `https:${next}`;
   if (next.startsWith('http://')) next = `https://${next.slice(7)}`;
-  // BBC's feed thumbnails are 240px wide; request the large crop for a full-bleed card.
-  next = next.replace(/(ichef\.bbci\.co\.uk\/ace\/standard\/)240(\/)/i, '$1800$2');
+
+  let url: URL;
+  try {
+    url = new URL(next);
+  } catch {
+    return next;
+  }
+
+  const host = url.hostname.replace(/^www\./i, '').toLowerCase();
+
+  // BBC's feed thumbnails are 240px wide; request the 800px crop for a full-bleed card.
+  if (host === 'ichef.bbci.co.uk' || host === 'news.bbcimg.co.uk') {
+    const path = url.pathname.replace(/^\/ace\/(standard|ws)\/240\//, '/ace/$1/800/');
+    if (path !== url.pathname) {
+      url.pathname = path;
+      return url.toString();
+    }
+    return next;
+  }
+
+  // NPR's Brightspot image service: cap the resize box and keep WebP quality modest.
+  if (host === 'npr.brightspotcdn.com') {
+    let changed = false;
+    const path = url.pathname.replace(/\/resize\/(\d+)x(\d+)!/, (match, width: string, height: string) => {
+      const w = Number(width);
+      const h = Number(height);
+      if (w <= 1200) return match;
+      changed = true;
+      return `/resize/1200x${Math.max(1, Math.round((h * 1200) / w))}!`;
+    });
+    if (changed) {
+      url.pathname = path.replace(/\/quality\/\d+\//, '/quality/80/');
+      return url.toString();
+    }
+    return next;
+  }
+
+  // Hindustan Times: 1600x900 originals can be swapped for the pre-generated
+  // 960x540 card crop; the /logo/ segment belongs only to the 1600x900 path.
+  if (host === 'hindustantimes.com' && url.pathname.startsWith('/ht-img/img/')) {
+    const path = url.pathname.replace(
+      /(\/ht-img\/img\/\d{4}\/\d{2}\/\d{2})\/1600x900\/(?:logo\/)?/,
+      '$1/960x540/',
+    );
+    if (path !== url.pathname) {
+      url.pathname = path;
+      return url.toString();
+    }
+    return next;
+  }
+
+  // Mint (HT Media): 1600x900 originals -> 960x540 card crop, same /logo/ rule.
+  if (host === 'livemint.com' && url.pathname.startsWith('/lm-img/img/')) {
+    const path = url.pathname.replace(
+      /(\/lm-img\/img\/\d{4}\/\d{2}\/\d{2})\/1600x900\/(?:logo\/)?/,
+      '$1/960x540/',
+    );
+    if (path !== url.pathname) {
+      url.pathname = path;
+      return url.toString();
+    }
+    return next;
+  }
+
+  // Indian Express images are WordPress Photon originals; ask for a 1000px WebP.
+  if (host === 'images.indianexpress.com') {
+    url.searchParams.set('w', '1000');
+    url.searchParams.set('quality', '65');
+    return url.toString();
+  }
+
+  // Times Internet (Times of India, Economic Times): CMS photo URLs can be
+  // rewritten to the publisher's own 800x450 thumbnail endpoint.
+  if (host === 'static.toiimg.com' || host === 'img.etimg.com') {
+    const match = /^\/photo\/msid-(\d+)(?:,[^/]*)?\.cms$/i.exec(url.pathname);
+    if (match) {
+      const id = match[1]!;
+      url.pathname = `/thumb/msid-${id},width-800,height-450,resizemode-4/${id}.jpg`;
+      return url.toString();
+    }
+    return next;
+  }
+
+  // Samayam / other Times language sites expose width/height on thumbnail URLs.
+  if (host === 'static.langimg.com' && url.pathname.includes('/thumb/') && url.searchParams.has('width')) {
+    url.searchParams.set('width', '800');
+    url.searchParams.set('height', '450');
+    return url.toString();
+  }
+
+  // Business Standard image service supports on-the-fly fit-and-fill sizing.
+  if (host === 'bsmedia.business-standard.com' && /\/(?:full-\d+|full\/)/.test(url.pathname)) {
+    url.searchParams.set('im', 'FitAndFill=(826,465)');
+    return url.toString();
+  }
+
+  // Quintype CDNs (Deccan Herald, DT Next): width-capped AVIF/WebP variants.
+  if (host === 'cf-images.assettype.com' || host === 'media.assettype.com') {
+    url.searchParams.set('w', '800');
+    url.searchParams.set('auto', 'format,compress');
+    url.searchParams.set('q', '75');
+    return url.toString();
+  }
+
+  // Vikatan's Gumlet CDN supports resizing + WebP conversion via query params.
+  if (host === 'gumlet.vikatan.com') {
+    url.searchParams.set('w', '800');
+    url.searchParams.set('format', 'webp');
+    url.searchParams.set('q', '75');
+    return url.toString();
+  }
+
+  // The Hindu / Sportstar 1200px PNG screenshots can be several hundred KB;
+  // the publisher's 480px WebP rendition is far lighter for the full-bleed card.
+  if ((host === 'th-i.thgim.com' || host === 'ss-i.thgim.com') && /\/alternates\/LANDSCAPE_1200\/.*\.png$/i.test(url.pathname)) {
+    url.pathname = url.pathname.replace('/alternates/LANDSCAPE_1200/', '/alternates/LANDSCAPE_480/');
+    return url.toString();
+  }
+
   return next;
 }
 

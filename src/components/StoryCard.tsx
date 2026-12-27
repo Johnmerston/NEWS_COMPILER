@@ -18,6 +18,8 @@ export interface StoryCardProps {
   edition: CityInfo;
   snapshot: Snapshot;
   now: number;
+  /** False while onboarding covers the deck; hero images wait until dismissed. */
+  imagesEnabled?: boolean;
   /** False for transition ghosts: no focusable elements, no entrance animation. */
   interactive?: boolean;
   animate?: boolean;
@@ -64,6 +66,8 @@ function SourceMark({ source, size = 'md' }: { source?: SourceInfo; size?: 'sm' 
           className="source-logo"
           src={`${LOGO_BASE}${source.id}.png`}
           alt=""
+          width={128}
+          height={128}
           loading="lazy"
           decoding="async"
           draggable={false}
@@ -94,6 +98,7 @@ export function StoryCard({
   edition,
   snapshot,
   now,
+  imagesEnabled = true,
   interactive = true,
   animate = true,
   onOpenStory,
@@ -109,7 +114,7 @@ export function StoryCard({
   const accent = channelAccent(channelId);
   const kicker = kickerFor(channelId, story, edition);
   const palette = STORY_PALETTES[hashString(story.id) % STORY_PALETTES.length] ?? STORY_PALETTES[0]!;
-  const showImage = Boolean(story.image) && !imageFailed;
+  const showImage = Boolean(story.image) && !imageFailed && imagesEnabled;
   const sizeClass = titleSizeClass(story.title);
   const time = timeLabel(story, now);
   const animClass = animate ? 'reveal' : 'no-anim';
@@ -222,8 +227,11 @@ export function StoryCard({
             className="card-image"
             src={story.image}
             alt=""
+            width={1200}
+            height={800}
             draggable={false}
             decoding="async"
+            loading="eager"
             fetchPriority="high"
             referrerPolicy="no-referrer"
             onError={() => setImageFailed(true)}

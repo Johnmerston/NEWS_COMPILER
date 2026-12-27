@@ -40,6 +40,8 @@ interface DeckProps {
   edition: CityInfo;
   snapshot: Snapshot;
   now: number;
+  /** False while onboarding covers the deck, so hero images are not fetched behind it. */
+  imagesEnabled: boolean;
   navDirection: NavDirection;
   keyboardEnabled: boolean;
   onNavigate: (target: NavTarget, direction: Direction) => void;
@@ -87,7 +89,7 @@ function paletteFor(id: string | undefined): readonly [string, string, string] {
   return STORY_PALETTES[Math.abs(hash) % STORY_PALETTES.length]!;
 }
 
-function DeckUnderlay({ story }: { story?: Story }) {
+function DeckUnderlay({ story, loadImage }: { story?: Story; loadImage: boolean }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [story?.id]);
   const palette = paletteFor(story?.id);
@@ -97,13 +99,16 @@ function DeckUnderlay({ story }: { story?: Story }) {
   return (
     <div className="deck-underlay" aria-hidden="true">
       <div className="underlay-fill" style={style} />
-      {story?.image && !failed && (
+      {loadImage && story?.image && !failed && (
         <img
           className="underlay-image"
           src={story.image}
           alt=""
+          width={960}
+          height={540}
           draggable={false}
           decoding="async"
+          fetchPriority="low"
           referrerPolicy="no-referrer"
           onError={() => setFailed(true)}
         />
@@ -121,6 +126,7 @@ export function Deck({
   edition,
   snapshot,
   now,
+  imagesEnabled,
   navDirection,
   keyboardEnabled,
   onNavigate,
@@ -138,6 +144,9 @@ export function Deck({
   const rotate = useMotionValue(0);
   const [intent, setIntent] = useState<DragIntent | null>(null);
   const [ghost, setGhost] = useState<Ghost | null>(null);
+  // The next-story underlay image is only requested once the reader actually
+  // interacts with the deck (or navigates with keys / arrows), not on first paint.
+  const [underlayReady, setUnderlayReady] = useState(false);
 
   const stateRef = useRef({ playlists, channelId, storyIndex, storyIndices });
   stateRef.current = { playlists, channelId, storyIndex, storyIndices };
@@ -262,6 +271,7 @@ export function Deck({
       if (ghostRef.current) return;
       const target = resolveTarget(direction);
       if (!target) return;
+      setUnderlayReady(true);
       stopSprings();
       const rect = deckRef.current?.getBoundingClientRect();
       commitNavigation(direction, target, {
@@ -312,6 +322,7 @@ export function Deck({
     if (event.pointerType === 'mouse' && event.button !== 0) return;
     // Ignore a second finger while a drag session is already active.
     if (sessionRef.current) return;
+    setUnderlayReady(true);
     stopSprings();
     // A new touch cancels any pending click-reset timer from the previous swipe.
     if (resetClickTimer.current !== null) {
@@ -518,7 +529,7 @@ export function Deck({
         data-axis={intent?.axis}
         onClickCapture={handleClickCapture}
       >
-        <DeckUnderlay story={previewStory} />
+        <DeckUnderlay story={previewStory} loadImage={underlayReady && imagesEnabled} />
 
         <motion.div
           key={cardKey}
@@ -535,6 +546,7 @@ export function Deck({
                 edition={edition}
                 snapshot={snapshot}
                 now={now}
+                imagesEnabled={imagesEnabled}
                 interactive
                 animate
                 onOpenStory={onOpenStorySheet}
@@ -564,6 +576,7 @@ export function Deck({
                 edition={edition}
                 snapshot={snapshot}
                 now={now}
+                imagesEnabled={imagesEnabled}
                 interactive={false}
                 animate={false}
               />
